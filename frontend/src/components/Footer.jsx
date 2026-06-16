@@ -1,186 +1,76 @@
-import React, { useContext } from "react";
-import Logo from "../assets/images/logo.png";
-import { StoreContext } from "../context/StoreContext";
-import * as Images from "../assets/images/index";
-import * as Icons from "../assets/icons/index";
+import React from 'react';
+import { Link } from 'react-router-dom';
+import './Footer.css';
 
-const Footer = () => {
-  const { storeConfig } = useContext(StoreContext);
-
+export default function Footer() {
   return (
-    <footer className="hidden md:block bg-[#568FDE] text-white font-sans">
-      {/* --- PHẦN NỘI DUNG CHÍNH --- */}
-      <div className="w-full max-w-7xl mx-auto p-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {/* Cột 1: Liên hệ hỗ trợ */}
-          <div>
-            <h3 className="text-lg font-semibold mb-4">
-              Liên hệ hỗ trợ miễn phí
-            </h3>
-            <ul className="text-sm space-y-3">
-              <li>
-                Mua hàng - bảo hành -{" "}
-                <span className="hover:underline cursor-pointer">
-                  {storeConfig?.so_dien_thoai || "0123456789"}
-                </span>
-              </li>
-              <li>
-                Khiếu nại -{" "}
-                <span className="hover:underline cursor-pointer">
-                  {storeConfig?.so_dien_thoai || "0123456789"}
-                </span>
-              </li>
-              <li>
-                Chăm sóc khách hàng -{" "}
-                <span className="hover:underline cursor-pointer">
-                  {storeConfig?.so_dien_thoai || "0123456789"}
-                </span>
-              </li>
-              <li>
-                Gmail:{" "}
-                <a
-                  href="mailto:dinhhoangloibt@gmail.com"
-                  className="text-[#201D8A] font-semibold hover:underline"
-                >
-                  {storeConfig?.email || "admin@gmail.com"}
-                </a>
-              </li>
-            </ul>
-            <img
-              src={Logo}
-              alt="LTL Shop Logo"
-              className="mt-4 w-30 object-contain cursor-pointer hover:opacity-90 transition"
-            />
-          </div>
-
-          {/* Cột 2: Thông tin về chính sách */}
-          <div>
-            <h3 className="text-lg font-semibold mb-4">
-              Thông tin về chính sách
-            </h3>
-            <ul className="text-sm space-y-3">
-              <li className="cursor-pointer hover:text-gray-200 transition hover:underline">
-                Mua hàng và thanh toán Online
-              </li>
-              <li className="cursor-pointer hover:text-gray-200 transition hover:underline">
-                Mua hàng trả góp Online
-              </li>
-              <li className="cursor-pointer hover:text-gray-200 transition hover:underline">
-                Chính sách giao hàng
-              </li>
-              <li className="cursor-pointer hover:text-gray-200 transition hover:underline">
-                Chính sách đổi trả
-              </li>
-              <li className="cursor-pointer hover:text-gray-200 transition hover:underline">
-                Tra thông tin bảo hành
-              </li>
-              <li className="cursor-pointer hover:text-gray-200 transition hover:underline">
-                Tra cứu hóa đơn điện tử
-              </li>
-              <li className="cursor-pointer hover:text-gray-200 transition hover:underline">
-                Thông tin hóa đơn mua hàng
-              </li>
-            </ul>
-          </div>
-
-          {/* Cột 3: Dịch vụ và thông tin khác */}
-          <div>
-            <h3 className="text-lg font-semibold mb-4">
-              Dịch vụ và thông tin khác
-            </h3>
-            <ul className="text-sm space-y-3">
-              <li className="cursor-pointer hover:text-gray-200 transition hover:underline">
-                Khách hàng doanh nghiệp (B2B)
-              </li>
-              <li className="cursor-pointer hover:text-gray-200 transition hover:underline">
-                Ưu đãi thanh toán
-              </li>
-              <li className="cursor-pointer hover:text-gray-200 transition hover:underline">
-                Chính sách bảo mật thông tin cá nhân
-              </li>
-              <li className="cursor-pointer hover:text-gray-200 transition hover:underline">
-                Chính sách bảo hành
-              </li>
-              <li className="cursor-pointer hover:text-gray-200 transition hover:underline">
-                Liên hệ hợp tác kinh doanh
-              </li>
-              <li className="cursor-pointer hover:text-gray-200 transition hover:underline">
-                So sánh sản phẩm
-              </li>
-            </ul>
-          </div>
-
-          {/* Cột 4: Kết nối mạng xã hội */}
-          <div>
-            <h3 className="text-lg font-semibold mb-4">
-              Kết nối với {storeConfig?.ten_cua_hang || "Cửa hàng của bạn"}
-            </h3>
-            <div className="flex items-center gap-3">
-              {storeConfig?.facebook_url && (
-                <a
-                  href={storeConfig.facebook_url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <img
-                    src={Images.Facebook}
-                    alt="Facebook"
-                    className="w-8 h-8 cursor-pointer hover:scale-110 transition-transform"
-                  />
-                </a>
-              )}
-              {storeConfig?.tiktok_url && (
-                <a
-                  href={storeConfig.tiktok_url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <img
-                    src={Images.TikTok}
-                    alt="TikTok"
-                    className="w-11 h-11 cursor-pointer hover:scale-110 transition-transform"
-                  />
-                </a>
-              )}
-              {storeConfig?.instagram_url && (
-                <a
-                  href={storeConfig.instagram_url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <img
-                    src={Images.Instagram}
-                    alt="Instagram"
-                    className="w-12 h-12 cursor-pointer hover:scale-110 transition-transform"
-                  />
-                </a>
-              )}
-              {storeConfig?.zalo && (
-                <a href={storeConfig.zalo} target="_blank" rel="noreferrer">
-                  <img
-                    src={Images.Zalo}
-                    alt="Zalo"
-                    className="w-8 h-8 cursor-pointer hover:scale-110 transition-transform"
-                  />
-                </a>
-              )}
-            </div>
+    <footer className="site-footer">
+      <div className="container footer-grid">
+        
+        {/* Branding & Socials */}
+        <div className="footer-col branding-col">
+          <h3 className="footer-logo">FASHION<span className="accent-text">GANG</span></h3>
+          <p className="footer-desc">
+            Thương hiệu thời trang nam hiện đại, phong cách và cá tính. Tỉ mỉ từ khâu chọn chất liệu đến hoàn thiện thiết kế.
+          </p>
+          <div className="social-links">
+            <a href="https://facebook.com" target="_blank" rel="noreferrer" className="social-icon" aria-label="Facebook">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+            </a>
+            <a href="https://instagram.com" target="_blank" rel="noreferrer" className="social-icon" aria-label="Instagram">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+            </a>
+            <a href="https://tiktok.com" target="_blank" rel="noreferrer" className="social-icon" aria-label="TikTok">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path></svg>
+            </a>
           </div>
         </div>
-      </div>
 
-      {/* --- Copyright --- */}
-      <div className="bg-[#497BC5] py-4 text-center text-sm">
-        <div className="w-full max-w-7xl mx-auto px-4">
-          <p>
-            Nhóm 5 thuộc học phần Đồ án cơ sở với 3 thành viên tham gia: Đinh
-            Thành Lợi - 2380601285. Vũ Thái Tài - 2380601285. Đỗ khắc levis -
-            2380601285
-          </p>
+        {/* Quick Links */}
+        <div className="footer-col">
+          <h4 className="footer-title">Khám Phá</h4>
+          <ul className="footer-links">
+            <li><Link to="/collections/all">Tất Cả Sản Phẩm</Link></li>
+            <li><Link to="/collections/all?filter=new">Hàng Mới Về</Link></li>
+            <li><Link to="/collections/all?filter=bestseller">Bán Chạy Nhất</Link></li>
+            <li><Link to="/collections/all?filter=outlet">Outlet - Sale 50%</Link></li>
+          </ul>
+        </div>
+
+        {/* Customer Support */}
+        <div className="footer-col">
+          <h4 className="footer-title">Hỗ Trợ Khách Hàng</h4>
+          <ul className="footer-links">
+            <li><Link to="/pages/chinh-sach-doi-tra">Chính sách đổi trả 30 ngày</Link></li>
+            <li><Link to="/pages/chinh-sach-bao-hanh">Chính sách bảo hành sản phẩm</Link></li>
+            <li><Link to="/pages/huong-dan-size">Hướng dẫn chọn size chuẩn</Link></li>
+            <li><Link to="/pages/faqs">Câu hỏi thường gặp (FAQs)</Link></li>
+          </ul>
+        </div>
+
+        {/* Contact & Newsletter */}
+        <div className="footer-col contact-col">
+          <h4 className="footer-title">Đăng ký Nhận Bản Tin</h4>
+          <p className="newsletter-text">Đăng ký để nhận thông tin ưu đãi và các bộ sưu tập mới sớm nhất.</p>
+          <form className="newsletter-form" onSubmit={(e) => e.preventDefault()}>
+            <input type="email" placeholder="Email của bạn..." className="newsletter-input" required />
+            <button type="submit" className="newsletter-submit-btn">Đăng ký</button>
+          </form>
+          <div className="contact-details">
+            <p><strong>Hotline:</strong> 1900-XXXX (9:00 - 22:00)</p>
+            <p><strong>Địa chỉ:</strong> 123 Đường Thời Trang, Quận 1, TP. Hồ Chí Minh</p>
+          </div>
+        </div>
+
+      </div>
+      
+      {/* Bottom Bar */}
+      <div className="footer-bottom">
+        <div className="container flex-between flex-wrap-mobile">
+          <p className="copyright-text">&copy; {new Date().getFullYear()} FashionGang. All rights reserved.</p>
+          <p className="payment-gateways-text">Thanh toán an toàn: COD, VNPAY, MOMO, Chuyển khoản ngân hàng</p>
         </div>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}

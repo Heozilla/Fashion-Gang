@@ -1,87 +1,59 @@
-WebEcommerce — Website Bán Đồ Công Nghệ
-Website thương mại điện tử chuyên đồ công nghệ điện tử, xây dựng bằng Node.js + React.
+# FashionGang — Website Bán Hàng Thời Trang Nam
 
-Công nghệ sử dụng
-Phần Công nghệ FrontendReact + ViteBackendNode.js + ExpressDatabaseSQL ServerORM(Sequelize / mssql — điền vào)
+Website thương mại điện tử chuyên đồ thời trang nam hiện đại, được xây dựng bằng **C# ASP.NET Core Web API** + **React (Vite)** + **SQL Server**.
 
-Yêu cầu cài đặt
-Trước khi chạy project, máy cần có:
+---
 
-Node.js
-SQL Server
-Git
+## 🛠️ Công nghệ sử dụng
 
+| Thành phần | Công nghệ |
+| :--- | :--- |
+| **Frontend** | React (Vite) + React Router + Custom CSS (Montserrat Font) |
+| **Backend** | C# ASP.NET Core Web API (.NET 9.0) |
+| **Database** | SQL Server (CSDL: `FashionGang`) |
+| **ORM** | Entity Framework Core (EF Core) |
 
-Hướng dẫn cài đặt
-1. Clone project về máy
-bashgit clone https://github.com/loidinh84/WebEcommerce.git
-cd WebEcommerce
+---
 
-2. Tạo database
-Mở SQL Server Management Studio (SSMS), chạy file:
-cellphones_database_v2.sql
+## 💻 Yêu cầu cài đặt
 
-3. Cấu hình Backend
-bash cd backend
-Tạo file .env trong thư mục backend/ với nội dung sau:
-envPORT=5000
+Trước khi chạy dự án, máy của bạn cần cài đặt sẵn:
+- **.NET 9.0 SDK**
+- **Node.js** (Phiên bản v18 trở lên)
+- **SQL Server & SQL Server Management Studio (SSMS)**
+- **Git**
 
-DB_SERVER=localhost
-DB_NAME=WebEcommerce
-DB_USER=sa
-DB_PASSWORD=mat_khau_cua_ban
-DB_PORT=1433
+---
 
-JWT_SECRET=tu_dat_chuoi_bi_mat_o_day
-JWT_EXPIRES_IN=7d
-Cài dependencies và chạy:
-bash npm install
-node server.js
-Backend chạy tại: http://localhost:5000
+## 🚀 Hướng dẫn khởi chạy dự án
 
-4. Cấu hình Frontend
-bash cd ../frontend
-npm install
-npm run dev
-Frontend chạy tại: http://localhost:5173
+### 1. Cấu hình Database
+1. Mở SQL Server Management Studio (SSMS), tạo cơ sở dữ liệu có tên là `FashionGang`.
+2. Chạy tệp script [DB.sql](file:///c:/Users/admin/Fashion-Gang/DB.sql) ở thư mục gốc để khởi tạo toàn bộ cấu trúc bảng và nạp dữ liệu mẫu.
 
-Cấu trúc thư mục
-WebEcommerce/
-├── backend/
-│   ├── config/          # Kết nối database
-│   ├── controllers/     # Xử lý logic request
-│   ├── middlewares/     # Xác thực JWT, phân quyền
-│   ├── models/          # Cấu trúc dữ liệu
-│   ├── routers/         # Định nghĩa API routes
-│   ├── services/        # Logic nghiệp vụ
-│   ├── uploads/         # Ảnh upload (không đưa lên git)
-│   ├── utils/           # Hàm tiện ích dùng chung
-│   ├── .env             # Biến môi trường (không đưa lên git)
-│   ├── package.json
-│   └── server.js
-│
-├── frontend/
-│   ├── public/
-│   └── src/
-│       ├── assets/      # Ảnh, icon, font
-│       ├── components/  # Component dùng chung
-│       ├── hooks/       # Custom hooks
-│       ├── pages/       # Các trang
-│       ├── services/    # Gọi API (axios)
-│       ├── store/       # Quản lý state
-│       └── utils/       # Hàm tiện ích
-│
-├── .gitignore
-└── README.md
+### 2. Khởi động Backend (C# Web API)
+1. Di chuyển vào thư mục dự án API:
+   ```bash
+   cd backend/FashionGang.API
+   ```
+2. Đảm bảo chuỗi kết nối trong tệp `appsettings.json` đã đúng với cấu hình máy của bạn (mặc định đã cấu hình server `MSI` và database `FashionGang`).
+3. Chạy dự án:
+   ```bash
+   dotnet run
+   ```
+   *Backend mặc định sẽ chạy và lắng nghe các yêu cầu API tại địa chỉ local port được in trên terminal.*
 
-Thành viên nhóm
-Họ tên              MSSV            Phụ trách
-Đinh Thành Lợi      2380601285      Backend
-Vũ Thái Tài         2380601970      Frontend
-                                    Database
-
-Lưu ý quan trọng
-
-Không commit file .env lên git — chứa thông tin bảo mật
-Không commit thư mục uploads/ lên git — dung lượng lớn
-Mỗi thành viên tự tạo file .env trên máy theo hướng dẫn mục 3
+### 3. Khởi động Frontend (React + Vite)
+1. Mở một terminal mới và di chuyển vào thư mục frontend:
+   ```bash
+   cd frontend
+   ```
+2. Cài đặt các thư viện phụ thuộc (nếu chạy lần đầu):
+   ```bash
+   npm install
+   ```
+3. Khởi động server phát triển:
+   ```bash
+   npm run dev
+   ```
+   *Mở trình duyệt và truy cập `http://localhost:5173` để xem giao diện cửa hàng.*

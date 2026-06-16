@@ -1,687 +1,1271 @@
-
-USE master;
+USE [FashionGang]
 GO
-
-IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = 'WebEcommerce')
-    CREATE DATABASE WebEcommerce;
+/****** Object:  Table [dbo].[Banner]    Script Date: 6/16/2026 11:51:53 PM ******/
+SET ANSI_NULLS ON
 GO
-
-USE WebEcommerce;
+SET QUOTED_IDENTIFIER ON
 GO
-
-
-IF OBJECT_ID('dbo.ThongBao',            'U') IS NOT NULL DROP TABLE dbo.ThongBao;
-IF OBJECT_ID('dbo.DanhGiaCuaHang',      'U') IS NOT NULL DROP TABLE dbo.DanhGiaCuaHang;
-IF OBJECT_ID('dbo.BaoHiem',             'U') IS NOT NULL DROP TABLE dbo.BaoHiem;
-IF OBJECT_ID('dbo.BaoHanh',             'U') IS NOT NULL DROP TABLE dbo.BaoHanh;
-IF OBJECT_ID('dbo.Banner',              'U') IS NOT NULL DROP TABLE dbo.Banner;
-IF OBJECT_ID('dbo.ThietLapCuaHang',     'U') IS NOT NULL DROP TABLE dbo.ThietLapCuaHang;
-IF OBJECT_ID('dbo.LichSuThaoTac',       'U') IS NOT NULL DROP TABLE dbo.LichSuThaoTac;
-IF OBJECT_ID('dbo.MauIn',               'U') IS NOT NULL DROP TABLE dbo.MauIn;
-IF OBJECT_ID('dbo.Kho',                 'U') IS NOT NULL DROP TABLE dbo.Kho;
-IF OBJECT_ID('dbo.GiaoDichThanhToan',   'U') IS NOT NULL DROP TABLE dbo.GiaoDichThanhToan;
-IF OBJECT_ID('dbo.PhuongThucThanhToan', 'U') IS NOT NULL DROP TABLE dbo.PhuongThucThanhToan;
-IF OBJECT_ID('dbo.DanhGiaDonHang',      'U') IS NOT NULL DROP TABLE dbo.DanhGiaDonHang;
-IF OBJECT_ID('dbo.TraHangHoanTien',     'U') IS NOT NULL DROP TABLE dbo.TraHangHoanTien;
-IF OBJECT_ID('dbo.HoaDonDienTu',        'U') IS NOT NULL DROP TABLE dbo.HoaDonDienTu;
-IF OBJECT_ID('dbo.DanhGiaSanPham',      'U') IS NOT NULL DROP TABLE dbo.DanhGiaSanPham;
-IF OBJECT_ID('dbo.GioHang',             'U') IS NOT NULL DROP TABLE dbo.GioHang;
-IF OBJECT_ID('dbo.ChiTietDonHang',      'U') IS NOT NULL DROP TABLE dbo.ChiTietDonHang;
-IF OBJECT_ID('dbo.DonHang',             'U') IS NOT NULL DROP TABLE dbo.DonHang;
-IF OBJECT_ID('dbo.DonViVanChuyen',      'U') IS NOT NULL DROP TABLE dbo.DonViVanChuyen;
-IF OBJECT_ID('dbo.KhuyenMai',           'U') IS NOT NULL DROP TABLE dbo.KhuyenMai;
-IF OBJECT_ID('dbo.YeuThich',            'U') IS NOT NULL DROP TABLE dbo.YeuThich;
-IF OBJECT_ID('dbo.HinhAnhSanPham',      'U') IS NOT NULL DROP TABLE dbo.HinhAnhSanPham;
-IF OBJECT_ID('dbo.ThuocTinhSanPham',    'U') IS NOT NULL DROP TABLE dbo.ThuocTinhSanPham;
-IF OBJECT_ID('dbo.BienTheSanPham',      'U') IS NOT NULL DROP TABLE dbo.BienTheSanPham;
-IF OBJECT_ID('dbo.SanPham',             'U') IS NOT NULL DROP TABLE dbo.SanPham;
-IF OBJECT_ID('dbo.DanhMuc',             'U') IS NOT NULL DROP TABLE dbo.DanhMuc;
-IF OBJECT_ID('dbo.NhaCungCap',          'U') IS NOT NULL DROP TABLE dbo.NhaCungCap;
-IF OBJECT_ID('dbo.DiaChiGiaoHang',      'U') IS NOT NULL DROP TABLE dbo.DiaChiGiaoHang;
-IF OBJECT_ID('dbo.TheThanhVien',        'U') IS NOT NULL DROP TABLE dbo.TheThanhVien;
-IF OBJECT_ID('dbo.QuanLyNguoiDung',     'U') IS NOT NULL DROP TABLE dbo.QuanLyNguoiDung;
-IF OBJECT_ID('dbo.TaiKhoan',            'U') IS NOT NULL DROP TABLE dbo.TaiKhoan;
+CREATE TABLE [dbo].[Banner](
+	[BannerID] [int] IDENTITY(1,1) NOT NULL,
+	[TieuDe] [nvarchar](300) NULL,
+	[MoTa] [nvarchar](500) NULL,
+	[HinhAnh] [varchar](500) NOT NULL,
+	[HinhAnhMobile] [varchar](500) NULL,
+	[DuongDanLien] [varchar](500) NULL,
+	[ViTri] [varchar](30) NOT NULL,
+	[ThuTu] [int] NOT NULL,
+	[NgayBatDau] [datetime] NULL,
+	[NgayKetThuc] [datetime] NULL,
+	[TrangThai] [bit] NOT NULL,
+	[NgayTao] [datetime] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[BannerID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
 GO
-
+/****** Object:  Table [dbo].[BienTheSanPham]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
 GO
-
--- ============================================================
---  NHÓM 1: NGƯỜI DÙNG
--- ============================================================
-
-CREATE TABLE TaiKhoan (
-    id              BIGINT IDENTITY(1,1)    NOT NULL,
-    ho_ten          NVARCHAR(100)           NOT NULL,
-    email           NVARCHAR(150)           NOT NULL,
-    so_dien_thoai   NVARCHAR(15)            NULL,
-    mat_khau        NVARCHAR(255)           NOT NULL,
-    anh_dai_dien    NVARCHAR(255)           NULL,
-    vai_tro         NVARCHAR(20)            NOT NULL DEFAULT 'customer'
-                        CONSTRAINT CHK_TaiKhoan_VaiTro
-                        CHECK (vai_tro IN ('admin', 'customer')),
-    trang_thai      NVARCHAR(20)            NOT NULL DEFAULT 'active'
-                        CONSTRAINT CHK_TaiKhoan_TrangThai
-                        CHECK (trang_thai IN ('active', 'banned', 'inactive')),
-    ngay_sinh       DATE                    NULL,
-    gioi_tinh       NVARCHAR(10)            NULL
-                        CONSTRAINT CHK_TaiKhoan_GioiTinh
-                        CHECK (gioi_tinh IN ('male', 'female', 'other')),
-    created_at      DATETIME2               NOT NULL DEFAULT GETDATE(),
-    updated_at      DATETIME2               NOT NULL DEFAULT GETDATE(),
-    CONSTRAINT PK_TaiKhoan PRIMARY KEY (id),
-    CONSTRAINT UQ_TaiKhoan_Email UNIQUE (email),
-    CONSTRAINT UQ_TaiKhoan_SoDienThoai UNIQUE (so_dien_thoai)
-);
+SET QUOTED_IDENTIFIER ON
 GO
-
-CREATE TABLE QuanLyNguoiDung (
-    id                  BIGINT IDENTITY(1,1)    NOT NULL,
-    tai_khoan_id        BIGINT                  NOT NULL,
-    diem_tich_luy       INT                     NOT NULL DEFAULT 0,
-    tong_don_hang       INT                     NOT NULL DEFAULT 0,
-    tong_chi_tieu       DECIMAL(15,2)           NOT NULL DEFAULT 0,
-    lan_dang_nhap_cuoi  DATETIME2               NULL,
-    ghi_chu_noi_bo      NVARCHAR(MAX)           NULL,
-    CONSTRAINT PK_QuanLyNguoiDung PRIMARY KEY (id),
-    CONSTRAINT FK_QuanLyNguoiDung_TaiKhoan FOREIGN KEY (tai_khoan_id)
-        REFERENCES TaiKhoan(id) ON DELETE CASCADE
-);
+CREATE TABLE [dbo].[BienTheSanPham](
+	[BienTheID] [int] IDENTITY(1,1) NOT NULL,
+	[SanPhamID] [int] NOT NULL,
+	[MaBienThe] [varchar](100) NOT NULL,
+	[Size] [nvarchar](50) NULL,
+	[MauSac] [nvarchar](50) NULL,
+	[MaHex] [varchar](10) NULL,
+	[GiaBan] [decimal](18, 2) NULL,
+	[SoLuongTon] [int] NOT NULL,
+	[HinhAnh] [varchar](500) NULL,
+	[TrangThai] [bit] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[BienTheID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
 GO
-
-CREATE TABLE TheThanhVien (
-    id                  BIGINT IDENTITY(1,1)    NOT NULL,
-    ten_hang            NVARCHAR(50)            NOT NULL,   -- VD: Bạc, Vàng, Kim cương
-    muc_chi_tieu_tu     DECIMAL(15,2)           NOT NULL DEFAULT 0,
-    muc_chi_tieu_den    DECIMAL(15,2)           NULL,       -- NULL = không giới hạn trên
-    ty_le_giam_gia      DECIMAL(5,2)            NOT NULL DEFAULT 0,
-    diem_thuong_them    INT                     NOT NULL DEFAULT 0,
-    mau_the             NVARCHAR(20)            NULL,
-    mo_ta_quyen_loi     NVARCHAR(MAX)           NULL,
-    CONSTRAINT PK_TheThanhVien PRIMARY KEY (id)
-);
+/****** Object:  Table [dbo].[CauHinhTrangChu]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
 GO
-
-CREATE TABLE DiaChiGiaoHang (
-    id                  BIGINT IDENTITY(1,1)    NOT NULL,
-    tai_khoan_id        BIGINT                  NOT NULL,
-    ho_ten_nguoi_nhan   NVARCHAR(100)           NOT NULL,
-    so_dien_thoai       NVARCHAR(15)            NOT NULL,
-    dia_chi_cu_the      NVARCHAR(255)           NOT NULL,
-    phuong_xa           NVARCHAR(100)           NULL,
-    quan_huyen          NVARCHAR(100)           NULL,
-    tinh_thanh          NVARCHAR(100)           NOT NULL,
-    la_mac_dinh         BIT                     NOT NULL DEFAULT 0,
-    CONSTRAINT PK_DiaChiGiaoHang PRIMARY KEY (id),
-    CONSTRAINT FK_DiaChiGiaoHang_TaiKhoan FOREIGN KEY (tai_khoan_id)
-        REFERENCES TaiKhoan(id) ON DELETE CASCADE
-);
+SET QUOTED_IDENTIFIER ON
 GO
-
--- ============================================================
---  NHÓM 2: SẢN PHẨM
--- ============================================================
-
-CREATE TABLE DanhMuc (
-    id              BIGINT IDENTITY(1,1)    NOT NULL,
-    ten_danh_muc    NVARCHAR(100)           NOT NULL,
-    slug            NVARCHAR(100)           NOT NULL,
-    danh_muc_cha_id BIGINT                  NULL,   -- NULL = danh mục gốc, có giá trị = danh mục con
-    hinh_anh        NVARCHAR(255)           NULL,
-    mo_ta           NVARCHAR(MAX)           NULL,
-    thu_tu          INT                     NOT NULL DEFAULT 0,
-    trang_thai      NVARCHAR(20)            NOT NULL DEFAULT 'active'
-                        CONSTRAINT CHK_DanhMuc_TrangThai
-                        CHECK (trang_thai IN ('active', 'inactive')),
-    CONSTRAINT PK_DanhMuc PRIMARY KEY (id),
-    CONSTRAINT UQ_DanhMuc_Slug UNIQUE (slug),
-    CONSTRAINT FK_DanhMuc_Cha FOREIGN KEY (danh_muc_cha_id)
-        REFERENCES DanhMuc(id) ON DELETE NO ACTION
-);
+CREATE TABLE [dbo].[CauHinhTrangChu](
+	[CauHinhID] [int] IDENTITY(1,1) NOT NULL,
+	[KhoaConfig] [varchar](100) NOT NULL,
+	[GiaTriConfig] [nvarchar](max) NOT NULL,
+	[MoTa] [nvarchar](300) NULL,
+	[LoaiDuLieu] [varchar](20) NOT NULL,
+	[NgayCapNhat] [datetime] NOT NULL,
+	[NguoiCapNhatID] [int] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[CauHinhID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
 GO
-
-CREATE TABLE NhaCungCap (
-    id              BIGINT IDENTITY(1,1)    NOT NULL,
-    ten_nha_cc      NVARCHAR(150)           NOT NULL,
-    ma_so_thue      NVARCHAR(20)            NULL,
-    email           NVARCHAR(150)           NULL,
-    so_dien_thoai   NVARCHAR(15)            NULL,
-    dia_chi         NVARCHAR(255)           NULL,
-    quoc_gia        NVARCHAR(50)            NULL,
-    trang_thai      NVARCHAR(20)            NOT NULL DEFAULT 'active'
-                        CONSTRAINT CHK_NhaCungCap_TrangThai
-                        CHECK (trang_thai IN ('active', 'inactive')),
-    ghi_chu         NVARCHAR(MAX)           NULL,
-    CONSTRAINT PK_NhaCungCap PRIMARY KEY (id),
-    CONSTRAINT UQ_NhaCungCap_MaSoThue UNIQUE (ma_so_thue)
-);
+/****** Object:  Table [dbo].[ChiTietDonHang]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
 GO
-
-CREATE TABLE SanPham (
-    id              BIGINT IDENTITY(1,1)    NOT NULL,
-    ten_san_pham    NVARCHAR(255)           NOT NULL,
-    slug            NVARCHAR(255)           NOT NULL,
-    danh_muc_id     BIGINT                  NOT NULL,
-    nha_cung_cap_id BIGINT                  NOT NULL,
-    mo_ta_ngan      NVARCHAR(500)           NULL,
-    mo_ta_day_du    NVARCHAR(MAX)           NULL,
-    thuong_hieu     NVARCHAR(100)           NULL,
-    trang_thai      NVARCHAR(20)            NOT NULL DEFAULT 'draft'
-                        CONSTRAINT CHK_SanPham_TrangThai
-                        CHECK (trang_thai IN ('active', 'inactive', 'draft')),
-    noi_bat         BIT                     NOT NULL DEFAULT 0,
-    luot_xem        INT                     NOT NULL DEFAULT 0,
-    created_at      DATETIME2               NOT NULL DEFAULT GETDATE(),
-    updated_at      DATETIME2               NOT NULL DEFAULT GETDATE(),
-    CONSTRAINT PK_SanPham PRIMARY KEY (id),
-    CONSTRAINT UQ_SanPham_Slug UNIQUE (slug),
-    CONSTRAINT FK_SanPham_DanhMuc FOREIGN KEY (danh_muc_id)
-        REFERENCES DanhMuc(id),
-    CONSTRAINT FK_SanPham_NhaCungCap FOREIGN KEY (nha_cung_cap_id)
-        REFERENCES NhaCungCap(id)
-);
+SET QUOTED_IDENTIFIER ON
 GO
-
-CREATE TABLE BienTheSanPham (
-    id              BIGINT IDENTITY(1,1)    NOT NULL,
-    san_pham_id     BIGINT                  NOT NULL,
-    sku             NVARCHAR(100)           NOT NULL,
-    mau_sac         NVARCHAR(50)            NULL,
-    dung_luong      NVARCHAR(50)            NULL,
-    ram             NVARCHAR(50)            NULL,
-    gia_goc         DECIMAL(15,2)           NOT NULL DEFAULT 0,
-    gia_ban         DECIMAL(15,2)           NOT NULL DEFAULT 0,
-    ton_kho         INT                     NOT NULL DEFAULT 0,
-    ma_mau_hex      NVARCHAR(10)            NULL,
-    trang_thai      NVARCHAR(20)            NOT NULL DEFAULT 'active'
-                        CONSTRAINT CHK_BienThe_TrangThai
-                        CHECK (trang_thai IN ('active', 'inactive')),
-    CONSTRAINT PK_BienTheSanPham PRIMARY KEY (id),
-    CONSTRAINT UQ_BienTheSanPham_SKU UNIQUE (sku),
-    CONSTRAINT FK_BienTheSanPham_SanPham FOREIGN KEY (san_pham_id)
-        REFERENCES SanPham(id) ON DELETE CASCADE
-);
+CREATE TABLE [dbo].[ChiTietDonHang](
+	[ChiTietID] [int] IDENTITY(1,1) NOT NULL,
+	[DonHangID] [int] NOT NULL,
+	[BienTheID] [int] NOT NULL,
+	[TenSanPham] [nvarchar](300) NOT NULL,
+	[Size] [nvarchar](50) NULL,
+	[MauSac] [nvarchar](50) NULL,
+	[HinhAnh] [varchar](500) NULL,
+	[DonGia] [decimal](18, 2) NOT NULL,
+	[SoLuong] [int] NOT NULL,
+	[ThanhTien]  AS ([DonGia]*[SoLuong]) PERSISTED,
+PRIMARY KEY CLUSTERED 
+(
+	[ChiTietID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
 GO
-
-CREATE TABLE ThuocTinhSanPham (
-    id              BIGINT IDENTITY(1,1)    NOT NULL,
-    san_pham_id     BIGINT                  NOT NULL,
-    ten_thuoc_tinh  NVARCHAR(100)           NOT NULL,   -- VD: Chip, Màn hình, Pin
-    gia_tri         NVARCHAR(255)           NOT NULL,   -- VD: A18 Pro, 6.9 inch, 4685 mAh
-    nhom            NVARCHAR(50)            NULL,       -- VD: Cấu hình, Màn hình, Camera
-    thu_tu          INT                     NOT NULL DEFAULT 0,
-    CONSTRAINT PK_ThuocTinhSanPham PRIMARY KEY (id),
-    CONSTRAINT FK_ThuocTinh_SanPham FOREIGN KEY (san_pham_id)
-        REFERENCES SanPham(id) ON DELETE CASCADE
-);
+/****** Object:  Table [dbo].[ChiTietKiemKho]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
 GO
-
-CREATE TABLE HinhAnhSanPham (
-    id              BIGINT IDENTITY(1,1)    NOT NULL,
-    san_pham_id     BIGINT                  NOT NULL,
-    bien_the_id     BIGINT                  NULL,   -- NULL = ảnh chung, có giá trị = ảnh riêng theo biến thể
-    url_anh         NVARCHAR(255)           NOT NULL,
-    alt_text        NVARCHAR(255)           NULL,
-    la_anh_chinh    BIT                     NOT NULL DEFAULT 0,
-    thu_tu          INT                     NOT NULL DEFAULT 0,
-    CONSTRAINT PK_HinhAnhSanPham PRIMARY KEY (id),
-    CONSTRAINT FK_HinhAnh_SanPham FOREIGN KEY (san_pham_id)
-        REFERENCES SanPham(id) ON DELETE CASCADE,
-    CONSTRAINT FK_HinhAnh_BienThe FOREIGN KEY (bien_the_id)
-        REFERENCES BienTheSanPham(id) ON DELETE NO ACTION
-);
+SET QUOTED_IDENTIFIER ON
 GO
-
-CREATE TABLE YeuThich (
-    id              BIGINT IDENTITY(1,1)    NOT NULL,
-    tai_khoan_id    BIGINT                  NOT NULL,
-    san_pham_id     BIGINT                  NOT NULL,
-    created_at      DATETIME2               NOT NULL DEFAULT GETDATE(),
-    CONSTRAINT PK_YeuThich PRIMARY KEY (id),
-    CONSTRAINT UQ_YeuThich UNIQUE (tai_khoan_id, san_pham_id),
-    CONSTRAINT FK_YeuThich_TaiKhoan FOREIGN KEY (tai_khoan_id)
-        REFERENCES TaiKhoan(id) ON DELETE CASCADE,
-    CONSTRAINT FK_YeuThich_SanPham FOREIGN KEY (san_pham_id)
-        REFERENCES SanPham(id) ON DELETE CASCADE
-);
+CREATE TABLE [dbo].[ChiTietKiemKho](
+	[ChiTietKiemID] [int] IDENTITY(1,1) NOT NULL,
+	[PhieuKiemID] [int] NOT NULL,
+	[BienTheID] [int] NOT NULL,
+	[SoLuongHeThong] [int] NOT NULL,
+	[SoLuongThucTe] [int] NOT NULL,
+	[ChenhLech]  AS ([SoLuongThucTe]-[SoLuongHeThong]) PERSISTED,
+	[GhiChu] [nvarchar](500) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[ChiTietKiemID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
 GO
-
--- ============================================================
---  NHÓM 3: ĐƠN HÀNG
--- ============================================================
-
-CREATE TABLE KhuyenMai (
-    id                  BIGINT IDENTITY(1,1)    NOT NULL,
-    ma_khuyen_mai       NVARCHAR(50)            NOT NULL,
-    ten_chuong_trinh    NVARCHAR(150)           NOT NULL,
-    loai                NVARCHAR(20)            NOT NULL
-                            CONSTRAINT CHK_KhuyenMai_Loai
-                            CHECK (loai IN ('percent', 'fixed', 'freeship')),
-    gia_tri             DECIMAL(15,2)           NOT NULL DEFAULT 0,
-    gia_tri_toi_da      DECIMAL(15,2)           NULL,       -- NULL = không giới hạn mức giảm
-    don_hang_toi_thieu  DECIMAL(15,2)           NOT NULL DEFAULT 0,
-    so_luong_ma         INT                     NULL,       -- NULL = không giới hạn số lần dùng
-    da_su_dung          INT                     NOT NULL DEFAULT 0,
-    ngay_bat_dau        DATETIME2               NOT NULL,
-    ngay_ket_thuc       DATETIME2               NOT NULL,
-    trang_thai          NVARCHAR(20)            NOT NULL DEFAULT 'active'
-                            CONSTRAINT CHK_KhuyenMai_TrangThai
-                            CHECK (trang_thai IN ('active', 'inactive', 'expired')),
-    CONSTRAINT PK_KhuyenMai PRIMARY KEY (id),
-    CONSTRAINT UQ_KhuyenMai_Ma UNIQUE (ma_khuyen_mai)
-);
+/****** Object:  Table [dbo].[ChiTietPhieuNhap]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
 GO
-
-CREATE TABLE DonViVanChuyen (
-    id                  BIGINT IDENTITY(1,1)    NOT NULL,
-    ten_don_vi          NVARCHAR(100)           NOT NULL,   -- VD: GHN, GHTK, VNPost
-    ma                  NVARCHAR(30)            NOT NULL,
-    logo_url            NVARCHAR(255)           NULL,
-    api_key             NVARCHAR(255)           NULL,
-    api_endpoint        NVARCHAR(255)           NULL,
-    phi_co_ban          DECIMAL(15,2)           NOT NULL DEFAULT 0,
-    thoi_gian_du_kien   NVARCHAR(50)            NULL,       -- VD: 2-3 ngày
-    trang_thai          NVARCHAR(20)            NOT NULL DEFAULT 'active'
-                            CONSTRAINT CHK_DonViVC_TrangThai
-                            CHECK (trang_thai IN ('active', 'inactive')),
-    CONSTRAINT PK_DonViVanChuyen PRIMARY KEY (id),
-    CONSTRAINT UQ_DonViVC_Ma UNIQUE (ma)
-);
+SET QUOTED_IDENTIFIER ON
 GO
-
-CREATE TABLE DonHang (
-    id                  BIGINT IDENTITY(1,1)    NOT NULL,
-    ma_don_hang         NVARCHAR(30)            NOT NULL,
-    tai_khoan_id        BIGINT                  NOT NULL,
-    dia_chi_id          BIGINT                  NOT NULL,
-    don_vi_vc_id        BIGINT                  NULL,
-    khuyen_mai_id       BIGINT                  NULL,
-    tong_tien_hang      DECIMAL(15,2)           NOT NULL DEFAULT 0,
-    phi_van_chuyen      DECIMAL(15,2)           NOT NULL DEFAULT 0,
-    tien_giam_gia       DECIMAL(15,2)           NOT NULL DEFAULT 0,
-    tong_thanh_toan     DECIMAL(15,2)           NOT NULL DEFAULT 0,
-    trang_thai          NVARCHAR(20)            NOT NULL DEFAULT 'pending'
-                            CONSTRAINT CHK_DonHang_TrangThai
-                            CHECK (trang_thai IN ('pending', 'confirmed', 'shipping', 'delivered', 'cancelled')),
-    ghi_chu             NVARCHAR(MAX)           NULL,
-    ma_van_don          NVARCHAR(100)           NULL,
-    created_at          DATETIME2               NOT NULL DEFAULT GETDATE(),
-    updated_at          DATETIME2               NOT NULL DEFAULT GETDATE(),
-    CONSTRAINT PK_DonHang PRIMARY KEY (id),
-    CONSTRAINT UQ_DonHang_Ma UNIQUE (ma_don_hang),
-    CONSTRAINT FK_DonHang_TaiKhoan FOREIGN KEY (tai_khoan_id)
-        REFERENCES TaiKhoan(id),
-    CONSTRAINT FK_DonHang_DiaChiGiaoHang FOREIGN KEY (dia_chi_id)
-        REFERENCES DiaChiGiaoHang(id),
-    CONSTRAINT FK_DonHang_DonViVC FOREIGN KEY (don_vi_vc_id)
-        REFERENCES DonViVanChuyen(id),
-    CONSTRAINT FK_DonHang_KhuyenMai FOREIGN KEY (khuyen_mai_id)
-        REFERENCES KhuyenMai(id)
-);
+CREATE TABLE [dbo].[ChiTietPhieuNhap](
+	[ChiTietNhapID] [int] IDENTITY(1,1) NOT NULL,
+	[PhieuNhapID] [int] NOT NULL,
+	[BienTheID] [int] NOT NULL,
+	[SoLuong] [int] NOT NULL,
+	[DonGiaNhap] [decimal](18, 2) NOT NULL,
+	[ThanhTien]  AS ([SoLuong]*[DonGiaNhap]) PERSISTED,
+PRIMARY KEY CLUSTERED 
+(
+	[ChiTietNhapID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
 GO
-
-CREATE TABLE ChiTietDonHang (
-    id              BIGINT IDENTITY(1,1)    NOT NULL,
-    don_hang_id     BIGINT                  NOT NULL,
-    bien_the_id     BIGINT                  NOT NULL,
-    ten_sp_luc_mua  NVARCHAR(255)           NOT NULL,   -- Snapshot: lưu tên lúc mua phòng trường hợp sau đổi tên
-    sku_luc_mua     NVARCHAR(100)           NOT NULL,   -- Snapshot: lưu SKU lúc mua
-    so_luong        INT                     NOT NULL DEFAULT 1,
-    don_gia         DECIMAL(15,2)           NOT NULL,
-    thanh_tien      DECIMAL(15,2)           NOT NULL,
-    CONSTRAINT PK_ChiTietDonHang PRIMARY KEY (id),
-    CONSTRAINT FK_ChiTiet_DonHang FOREIGN KEY (don_hang_id)
-        REFERENCES DonHang(id) ON DELETE CASCADE,
-    CONSTRAINT FK_ChiTiet_BienThe FOREIGN KEY (bien_the_id)
-        REFERENCES BienTheSanPham(id)
-);
+/****** Object:  Table [dbo].[DanhGiaCuaHang]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
 GO
-
-CREATE TABLE GioHang (
-    id              BIGINT IDENTITY(1,1)    NOT NULL,
-    tai_khoan_id    BIGINT                  NOT NULL,
-    bien_the_id     BIGINT                  NOT NULL,
-    so_luong        INT                     NOT NULL DEFAULT 1,
-    created_at      DATETIME2               NOT NULL DEFAULT GETDATE(),
-    updated_at      DATETIME2               NOT NULL DEFAULT GETDATE(),
-    CONSTRAINT PK_GioHang PRIMARY KEY (id),
-    CONSTRAINT UQ_GioHang UNIQUE (tai_khoan_id, bien_the_id),
-    CONSTRAINT FK_GioHang_TaiKhoan FOREIGN KEY (tai_khoan_id)
-        REFERENCES TaiKhoan(id) ON DELETE CASCADE,
-    CONSTRAINT FK_GioHang_BienThe FOREIGN KEY (bien_the_id)
-        REFERENCES BienTheSanPham(id)
-);
+SET QUOTED_IDENTIFIER ON
 GO
-
--- *** FIX: DanhGiaSanPham đặt SAU DonHang vì có FK tham chiếu đến DonHang ***
-CREATE TABLE DanhGiaSanPham (
-    id              BIGINT IDENTITY(1,1)    NOT NULL,
-    san_pham_id     BIGINT                  NOT NULL,
-    tai_khoan_id    BIGINT                  NOT NULL,
-    don_hang_id     BIGINT                  NOT NULL,   -- Đảm bảo chỉ khách đã mua mới được đánh giá
-    so_sao          TINYINT                 NOT NULL
-                        CONSTRAINT CHK_DanhGiaSP_SoSao
-                        CHECK (so_sao BETWEEN 1 AND 5),
-    noi_dung        NVARCHAR(MAX)           NULL,
-    hinh_anh        NVARCHAR(MAX)           NULL,       -- Lưu JSON array URL ảnh
-    trang_thai      NVARCHAR(20)            NOT NULL DEFAULT 'pending'
-                        CONSTRAINT CHK_DanhGiaSP_TrangThai
-                        CHECK (trang_thai IN ('pending', 'approved', 'rejected')),
-    created_at      DATETIME2               NOT NULL DEFAULT GETDATE(),
-    CONSTRAINT PK_DanhGiaSanPham PRIMARY KEY (id),
-    CONSTRAINT FK_DanhGiaSP_SanPham FOREIGN KEY (san_pham_id)
-        REFERENCES SanPham(id),
-    CONSTRAINT FK_DanhGiaSP_TaiKhoan FOREIGN KEY (tai_khoan_id)
-        REFERENCES TaiKhoan(id),
-    CONSTRAINT FK_DanhGiaSP_DonHang FOREIGN KEY (don_hang_id)
-        REFERENCES DonHang(id)
-);
+CREATE TABLE [dbo].[DanhGiaCuaHang](
+	[DanhGiaID] [int] IDENTITY(1,1) NOT NULL,
+	[TaiKhoanID] [int] NOT NULL,
+	[SoSao] [tinyint] NOT NULL,
+	[TieuDe] [nvarchar](200) NULL,
+	[NoiDung] [nvarchar](2000) NULL,
+	[TrangThai] [varchar](20) NOT NULL,
+	[NgayDanhGia] [datetime] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[DanhGiaID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
 GO
-
-CREATE TABLE HoaDonDienTu (
-    id                  BIGINT IDENTITY(1,1)    NOT NULL,
-    don_hang_id         BIGINT                  NOT NULL,
-    ma_hoa_don          NVARCHAR(50)            NOT NULL,
-    ngay_xuat           DATETIME2               NOT NULL DEFAULT GETDATE(),
-    ten_nguoi_mua       NVARCHAR(100)           NULL,
-    ma_so_thue          NVARCHAR(20)            NULL,
-    dia_chi_nguoi_mua   NVARCHAR(255)           NULL,
-    tong_tien_chua_vat  DECIMAL(15,2)           NOT NULL DEFAULT 0,
-    tien_vat            DECIMAL(15,2)           NOT NULL DEFAULT 0,
-    tong_tien_vat       DECIMAL(15,2)           NOT NULL DEFAULT 0,
-    url_pdf             NVARCHAR(255)           NULL,
-    CONSTRAINT PK_HoaDonDienTu PRIMARY KEY (id),
-    CONSTRAINT UQ_HoaDon_Ma UNIQUE (ma_hoa_don),
-    CONSTRAINT FK_HoaDon_DonHang FOREIGN KEY (don_hang_id)
-        REFERENCES DonHang(id)
-);
+/****** Object:  Table [dbo].[DanhGiaDonHang]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
 GO
-
-CREATE TABLE TraHangHoanTien (
-    id                  BIGINT IDENTITY(1,1)    NOT NULL,
-    don_hang_id         BIGINT                  NOT NULL,
-    tai_khoan_id        BIGINT                  NOT NULL,
-    ly_do               NVARCHAR(MAX)           NOT NULL,
-    hinh_anh_chung_minh NVARCHAR(MAX)           NULL,   -- Lưu JSON array URL ảnh
-    so_tien_hoan        DECIMAL(15,2)           NOT NULL DEFAULT 0,
-    hinh_thuc_hoan      NVARCHAR(20)            NOT NULL
-                            CONSTRAINT CHK_TraHang_HinhThuc
-                            CHECK (hinh_thuc_hoan IN ('tien_mat', 'chuyen_khoan', 'vi_dien_tu')),
-    trang_thai          NVARCHAR(20)            NOT NULL DEFAULT 'pending'
-                            CONSTRAINT CHK_TraHang_TrangThai
-                            CHECK (trang_thai IN ('pending', 'approved', 'rejected', 'completed')),
-    ghi_chu_xu_ly       NVARCHAR(MAX)           NULL,
-    created_at          DATETIME2               NOT NULL DEFAULT GETDATE(),
-    updated_at          DATETIME2               NOT NULL DEFAULT GETDATE(),
-    CONSTRAINT PK_TraHangHoanTien PRIMARY KEY (id),
-    CONSTRAINT FK_TraHang_DonHang FOREIGN KEY (don_hang_id)
-        REFERENCES DonHang(id),
-    CONSTRAINT FK_TraHang_TaiKhoan FOREIGN KEY (tai_khoan_id)
-        REFERENCES TaiKhoan(id)
-);
+SET QUOTED_IDENTIFIER ON
 GO
-
-CREATE TABLE DanhGiaDonHang (
-    id                  BIGINT IDENTITY(1,1)    NOT NULL,
-    don_hang_id         BIGINT                  NOT NULL,
-    tai_khoan_id        BIGINT                  NOT NULL,
-    so_sao_giao_hang    TINYINT                 NOT NULL
-                            CONSTRAINT CHK_DanhGiaDH_GiaoHang
-                            CHECK (so_sao_giao_hang BETWEEN 1 AND 5),
-    so_sao_dong_goi     TINYINT                 NOT NULL
-                            CONSTRAINT CHK_DanhGiaDH_DongGoi
-                            CHECK (so_sao_dong_goi BETWEEN 1 AND 5),
-    noi_dung            NVARCHAR(MAX)           NULL,
-    created_at          DATETIME2               NOT NULL DEFAULT GETDATE(),
-    CONSTRAINT PK_DanhGiaDonHang PRIMARY KEY (id),
-    CONSTRAINT FK_DanhGiaDH_DonHang FOREIGN KEY (don_hang_id)
-        REFERENCES DonHang(id),
-    CONSTRAINT FK_DanhGiaDH_TaiKhoan FOREIGN KEY (tai_khoan_id)
-        REFERENCES TaiKhoan(id)
-);
+CREATE TABLE [dbo].[DanhGiaDonHang](
+	[DanhGiaID] [int] IDENTITY(1,1) NOT NULL,
+	[DonHangID] [int] NOT NULL,
+	[TaiKhoanID] [int] NOT NULL,
+	[SoSaoGiaoHang] [tinyint] NULL,
+	[SoSaoDongGoi] [tinyint] NULL,
+	[NoiDung] [nvarchar](1000) NULL,
+	[NgayDanhGia] [datetime] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[DanhGiaID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
 GO
-
--- ============================================================
---  NHÓM 4: THANH TOÁN & VẬN CHUYỂN
--- ============================================================
-
-CREATE TABLE PhuongThucThanhToan (
-    id              BIGINT IDENTITY(1,1)    NOT NULL,
-    ten_phuong_thuc NVARCHAR(100)           NOT NULL,   -- VD: COD, VNPay, MoMo
-    ma              NVARCHAR(50)            NOT NULL,
-    loai            NVARCHAR(20)            NOT NULL
-                        CONSTRAINT CHK_PTTT_Loai
-                        CHECK (loai IN ('cod', 'bank_transfer', 'e_wallet', 'card')),
-    logo_url        NVARCHAR(255)           NULL,
-    cau_hinh        NVARCHAR(MAX)           NULL,   -- Lưu JSON cấu hình API của từng cổng
-    phi_thanh_toan  DECIMAL(5,2)            NOT NULL DEFAULT 0,
-    trang_thai      NVARCHAR(20)            NOT NULL DEFAULT 'active'
-                        CONSTRAINT CHK_PTTT_TrangThai
-                        CHECK (trang_thai IN ('active', 'inactive')),
-    CONSTRAINT PK_PhuongThucThanhToan PRIMARY KEY (id),
-    CONSTRAINT UQ_PTTT_Ma UNIQUE (ma)
-);
+/****** Object:  Table [dbo].[DanhGiaSanPham]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
 GO
-
-CREATE TABLE GiaoDichThanhToan (
-    id                      BIGINT IDENTITY(1,1)    NOT NULL,
-    don_hang_id             BIGINT                  NOT NULL,
-    phuong_thuc_id          BIGINT                  NOT NULL,
-    ma_giao_dich            NVARCHAR(100)           NOT NULL,
-    ma_giao_dich_doi_tac    NVARCHAR(100)           NULL,   -- Mã VNPay/MoMo trả về
-    so_tien                 DECIMAL(15,2)           NOT NULL,
-    trang_thai              NVARCHAR(20)            NOT NULL DEFAULT 'pending'
-                                CONSTRAINT CHK_GiaoDich_TrangThai
-                                CHECK (trang_thai IN ('pending', 'success', 'failed', 'refunded')),
-    thoi_gian_thanh_toan    DATETIME2               NULL,
-    response_data           NVARCHAR(MAX)           NULL,   -- Lưu JSON toàn bộ phản hồi từ cổng thanh toán
-    CONSTRAINT PK_GiaoDichThanhToan PRIMARY KEY (id),
-    CONSTRAINT UQ_GiaoDich_Ma UNIQUE (ma_giao_dich),
-    CONSTRAINT FK_GiaoDich_DonHang FOREIGN KEY (don_hang_id)
-        REFERENCES DonHang(id),
-    CONSTRAINT FK_GiaoDich_PhuongThuc FOREIGN KEY (phuong_thuc_id)
-        REFERENCES PhuongThucThanhToan(id)
-);
+SET QUOTED_IDENTIFIER ON
 GO
-
--- ============================================================
---  NHÓM 5: KHO & VẬN HÀNH
--- ============================================================
-
-CREATE TABLE Kho (
-    id                  BIGINT IDENTITY(1,1)    NOT NULL,
-    bien_the_id         BIGINT                  NOT NULL,
-    so_luong_ton        INT                     NOT NULL DEFAULT 0,
-    so_luong_giu_cho    INT                     NOT NULL DEFAULT 0,   -- Đơn đã đặt chưa xuất kho
-    nguong_canh_bao     INT                     NOT NULL DEFAULT 5,   -- Cảnh báo khi tồn kho dưới mức này
-    vi_tri_kho          NVARCHAR(50)            NULL,
-    updated_at          DATETIME2               NOT NULL DEFAULT GETDATE(),
-    CONSTRAINT PK_Kho PRIMARY KEY (id),
-    CONSTRAINT UQ_Kho_BienThe UNIQUE (bien_the_id),
-    CONSTRAINT FK_Kho_BienThe FOREIGN KEY (bien_the_id)
-        REFERENCES BienTheSanPham(id) ON DELETE CASCADE
-);
+CREATE TABLE [dbo].[DanhGiaSanPham](
+	[DanhGiaID] [int] IDENTITY(1,1) NOT NULL,
+	[SanPhamID] [int] NOT NULL,
+	[TaiKhoanID] [int] NOT NULL,
+	[DonHangID] [int] NULL,
+	[SoSao] [tinyint] NOT NULL,
+	[TieuDe] [nvarchar](200) NULL,
+	[NoiDung] [nvarchar](2000) NULL,
+	[HinhAnh] [nvarchar](max) NULL,
+	[DaXacMinh] [bit] NOT NULL,
+	[TrangThai] [varchar](20) NOT NULL,
+	[NgayDanhGia] [datetime] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[DanhGiaID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
 GO
-
-CREATE TABLE MauIn (
-    id              BIGINT IDENTITY(1,1)    NOT NULL,
-    ten_mau         NVARCHAR(100)           NOT NULL,
-    loai            NVARCHAR(30)            NOT NULL
-                        CONSTRAINT CHK_MauIn_Loai
-                        CHECK (loai IN ('hoa_don', 'phieu_giao', 'bao_hanh', 'nhan_san_pham')),
-    noi_dung_html   NVARCHAR(MAX)           NOT NULL,
-    la_mac_dinh     BIT                     NOT NULL DEFAULT 0,
-    trang_thai      NVARCHAR(20)            NOT NULL DEFAULT 'active'
-                        CONSTRAINT CHK_MauIn_TrangThai
-                        CHECK (trang_thai IN ('active', 'inactive')),
-    CONSTRAINT PK_MauIn PRIMARY KEY (id)
-);
+/****** Object:  Table [dbo].[DanhMuc]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
 GO
-
-CREATE TABLE LichSuThaoTac (
-    id              BIGINT IDENTITY(1,1)    NOT NULL,
-    tai_khoan_id    BIGINT                  NOT NULL,
-    hanh_dong       NVARCHAR(100)           NOT NULL,   -- VD: UPDATE_PRICE, DELETE_PRODUCT
-    doi_tuong       NVARCHAR(50)            NOT NULL,   -- VD: SanPham, DonHang
-    doi_tuong_id    BIGINT                  NULL,
-    du_lieu_cu      NVARCHAR(MAX)           NULL,       -- JSON giá trị trước khi thay đổi
-    du_lieu_moi     NVARCHAR(MAX)           NULL,       -- JSON giá trị sau khi thay đổi
-    dia_chi_ip      NVARCHAR(45)            NULL,
-    created_at      DATETIME2               NOT NULL DEFAULT GETDATE(),
-    CONSTRAINT PK_LichSuThaoTac PRIMARY KEY (id),
-    CONSTRAINT FK_LichSu_TaiKhoan FOREIGN KEY (tai_khoan_id)
-        REFERENCES TaiKhoan(id)
-);
+SET QUOTED_IDENTIFIER ON
 GO
-
-CREATE TABLE ThietLapCuaHang (
-    id                  BIGINT IDENTITY(1,1)    NOT NULL,
-    ten_cua_hang        NVARCHAR(150)           NOT NULL,
-    logo_url            NVARCHAR(255)           NULL,
-    favicon_url         NVARCHAR(255)           NULL,
-    so_dien_thoai       NVARCHAR(15)            NULL,
-    email               NVARCHAR(150)           NULL,
-    dia_chi             NVARCHAR(255)           NULL,
-    facebook_url        NVARCHAR(255)           NULL,
-    zalo                NVARCHAR(50)            NULL,
-    chinh_sach_doi_tra  NVARCHAR(MAX)           NULL,
-    chinh_sach_bao_mat  NVARCHAR(MAX)           NULL,
-    updated_at          DATETIME2               NOT NULL DEFAULT GETDATE(),
-    CONSTRAINT PK_ThietLapCuaHang PRIMARY KEY (id)
-);
+CREATE TABLE [dbo].[DanhMuc](
+	[DanhMucID] [int] IDENTITY(1,1) NOT NULL,
+	[TenDanhMuc] [nvarchar](200) NOT NULL,
+	[Slug] [varchar](200) NOT NULL,
+	[DanhMucChaID] [int] NULL,
+	[MoTa] [nvarchar](1000) NULL,
+	[HinhAnh] [varchar](500) NULL,
+	[ThuTuHienThi] [int] NOT NULL,
+	[TrangThai] [bit] NOT NULL,
+	[NgayTao] [datetime] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[DanhMucID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
 GO
-
-CREATE TABLE Banner (
-    id              BIGINT IDENTITY(1,1)    NOT NULL,
-    tieu_de         NVARCHAR(150)           NULL,
-    hinh_anh_url    NVARCHAR(255)           NOT NULL,
-    duong_dan       NVARCHAR(255)           NULL,
-    vi_tri          NVARCHAR(20)            NOT NULL DEFAULT 'homepage'
-                        CONSTRAINT CHK_Banner_ViTri
-                        CHECK (vi_tri IN ('homepage', 'category', 'popup')),
-    thu_tu          INT                     NOT NULL DEFAULT 0,
-    ngay_bat_dau    DATETIME2               NULL,
-    ngay_ket_thuc   DATETIME2               NULL,
-    trang_thai      NVARCHAR(20)            NOT NULL DEFAULT 'active'
-                        CONSTRAINT CHK_Banner_TrangThai
-                        CHECK (trang_thai IN ('active', 'inactive')),
-    CONSTRAINT PK_Banner PRIMARY KEY (id)
-);
+/****** Object:  Table [dbo].[DiaChiGiaoHang]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
 GO
-
--- ============================================================
---  NHÓM 6: HẬU MÃI
--- ============================================================
-
-CREATE TABLE BaoHanh (
-    id              BIGINT IDENTITY(1,1)    NOT NULL,
-    don_hang_id     BIGINT                  NOT NULL,
-    bien_the_id     BIGINT                  NOT NULL,
-    tai_khoan_id    BIGINT                  NOT NULL,
-    so_serial       NVARCHAR(100)           NOT NULL,
-    ngay_bat_dau    DATE                    NOT NULL,
-    ngay_ket_thuc   DATE                    NOT NULL,
-    thoi_han_thang  INT                     NOT NULL DEFAULT 12,
-    trang_thai      NVARCHAR(20)            NOT NULL DEFAULT 'active'
-                        CONSTRAINT CHK_BaoHanh_TrangThai
-                        CHECK (trang_thai IN ('active', 'expired', 'claimed')),
-    ghi_chu         NVARCHAR(MAX)           NULL,
-    CONSTRAINT PK_BaoHanh PRIMARY KEY (id),
-    CONSTRAINT UQ_BaoHanh_Serial UNIQUE (so_serial),
-    CONSTRAINT FK_BaoHanh_DonHang FOREIGN KEY (don_hang_id)
-        REFERENCES DonHang(id),
-    CONSTRAINT FK_BaoHanh_BienThe FOREIGN KEY (bien_the_id)
-        REFERENCES BienTheSanPham(id),
-    CONSTRAINT FK_BaoHanh_TaiKhoan FOREIGN KEY (tai_khoan_id)
-        REFERENCES TaiKhoan(id)
-);
+SET QUOTED_IDENTIFIER ON
 GO
-
-CREATE TABLE BaoHiem (
-    id              BIGINT IDENTITY(1,1)    NOT NULL,
-    ten_goi         NVARCHAR(100)           NOT NULL,   -- VD: Bảo hiểm rơi vỡ 1 năm
-    don_hang_id     BIGINT                  NOT NULL,
-    bien_the_id     BIGINT                  NOT NULL,
-    tai_khoan_id    BIGINT                  NOT NULL,
-    phi_bao_hiem    DECIMAL(15,2)           NOT NULL DEFAULT 0,
-    so_tien_bh      DECIMAL(15,2)           NOT NULL DEFAULT 0,
-    ngay_bat_dau    DATE                    NOT NULL,
-    ngay_ket_thuc   DATE                    NOT NULL,
-    trang_thai      NVARCHAR(20)            NOT NULL DEFAULT 'active'
-                        CONSTRAINT CHK_BaoHiem_TrangThai
-                        CHECK (trang_thai IN ('active', 'expired', 'claimed')),
-    CONSTRAINT PK_BaoHiem PRIMARY KEY (id),
-    CONSTRAINT FK_BaoHiem_DonHang FOREIGN KEY (don_hang_id)
-        REFERENCES DonHang(id),
-    CONSTRAINT FK_BaoHiem_BienThe FOREIGN KEY (bien_the_id)
-        REFERENCES BienTheSanPham(id),
-    CONSTRAINT FK_BaoHiem_TaiKhoan FOREIGN KEY (tai_khoan_id)
-        REFERENCES TaiKhoan(id)
-);
+CREATE TABLE [dbo].[DiaChiGiaoHang](
+	[DiaChiID] [int] IDENTITY(1,1) NOT NULL,
+	[TaiKhoanID] [int] NOT NULL,
+	[HoTenNguoiNhan] [nvarchar](150) NOT NULL,
+	[SoDienThoai] [varchar](20) NOT NULL,
+	[TinhThanh] [nvarchar](100) NOT NULL,
+	[QuanHuyen] [nvarchar](100) NOT NULL,
+	[PhuongXa] [nvarchar](100) NOT NULL,
+	[DiaChiCuThe] [nvarchar](500) NOT NULL,
+	[LaMacDinh] [bit] NOT NULL,
+	[NgayTao] [datetime] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[DiaChiID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
 GO
-
-CREATE TABLE DanhGiaCuaHang (
-    id              BIGINT IDENTITY(1,1)    NOT NULL,
-    tai_khoan_id    BIGINT                  NOT NULL,
-    so_sao          TINYINT                 NOT NULL
-                        CONSTRAINT CHK_DanhGiaCS_SoSao
-                        CHECK (so_sao BETWEEN 1 AND 5),
-    noi_dung        NVARCHAR(MAX)           NULL,
-    trang_thai      NVARCHAR(20)            NOT NULL DEFAULT 'pending'
-                        CONSTRAINT CHK_DanhGiaCS_TrangThai
-                        CHECK (trang_thai IN ('pending', 'approved', 'rejected')),
-    created_at      DATETIME2               NOT NULL DEFAULT GETDATE(),
-    CONSTRAINT PK_DanhGiaCuaHang PRIMARY KEY (id),
-    CONSTRAINT FK_DanhGiaCS_TaiKhoan FOREIGN KEY (tai_khoan_id)
-        REFERENCES TaiKhoan(id)
-);
+/****** Object:  Table [dbo].[DonHang]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
 GO
-
-CREATE TABLE ThongBao (
-    id              BIGINT IDENTITY(1,1)    NOT NULL,
-    tai_khoan_id    BIGINT                  NOT NULL,
-    tieu_de         NVARCHAR(150)           NOT NULL,
-    noi_dung        NVARCHAR(MAX)           NOT NULL,
-    loai            NVARCHAR(20)            NOT NULL DEFAULT 'system'
-                        CONSTRAINT CHK_ThongBao_Loai
-                        CHECK (loai IN ('order', 'promotion', 'warranty', 'system')),
-    duong_dan       NVARCHAR(255)           NULL,
-    da_doc          BIT                     NOT NULL DEFAULT 0,
-    created_at      DATETIME2               NOT NULL DEFAULT GETDATE(),
-    CONSTRAINT PK_ThongBao PRIMARY KEY (id),
-    CONSTRAINT FK_ThongBao_TaiKhoan FOREIGN KEY (tai_khoan_id)
-        REFERENCES TaiKhoan(id) ON DELETE CASCADE
-);
+SET QUOTED_IDENTIFIER ON
 GO
-
--- ============================================================
---  INDEX
--- ============================================================
-
-CREATE INDEX IX_SanPham_DanhMucId          ON SanPham(danh_muc_id);
-CREATE INDEX IX_BienThe_SanPhamId          ON BienTheSanPham(san_pham_id);
-CREATE INDEX IX_HinhAnh_SanPhamBienThe     ON HinhAnhSanPham(san_pham_id, bien_the_id);
-CREATE INDEX IX_DonHang_TaiKhoanId         ON DonHang(tai_khoan_id);
-CREATE INDEX IX_DonHang_TrangThai          ON DonHang(trang_thai);
-CREATE INDEX IX_ChiTiet_DonHangId          ON ChiTietDonHang(don_hang_id);
-CREATE INDEX IX_GiaoDich_DonHangId         ON GiaoDichThanhToan(don_hang_id);
-CREATE INDEX IX_DanhGiaSP_SanPhamId        ON DanhGiaSanPham(san_pham_id);
-CREATE INDEX IX_ThongBao_TaiKhoanDaDoc     ON ThongBao(tai_khoan_id, da_doc);
-CREATE INDEX IX_GioHang_TaiKhoanId         ON GioHang(tai_khoan_id);
-CREATE INDEX IX_BaoHanh_TaiKhoanId         ON BaoHanh(tai_khoan_id);
+CREATE TABLE [dbo].[DonHang](
+	[DonHangID] [int] IDENTITY(1,1) NOT NULL,
+	[MaDonHang] [varchar](50) NOT NULL,
+	[TaiKhoanID] [int] NULL,
+	[TenNguoiNhan] [nvarchar](150) NOT NULL,
+	[SoDienThoai] [varchar](20) NOT NULL,
+	[DiaChiGiao] [nvarchar](500) NOT NULL,
+	[TinhThanh] [nvarchar](100) NOT NULL,
+	[QuanHuyen] [nvarchar](100) NOT NULL,
+	[PhuongXa] [nvarchar](100) NOT NULL,
+	[TamTinh] [decimal](18, 2) NOT NULL,
+	[PhiVanChuyen] [decimal](18, 2) NOT NULL,
+	[GiamGia] [decimal](18, 2) NOT NULL,
+	[TongTien] [decimal](18, 2) NOT NULL,
+	[KhuyenMaiID] [int] NULL,
+	[PhuongThucID] [int] NOT NULL,
+	[DonViVanChuyenID] [int] NULL,
+	[MaVanDon] [varchar](100) NULL,
+	[TrangThaiDonHang] [varchar](30) NOT NULL,
+	[TrangThaiThanhToan] [varchar](20) NOT NULL,
+	[GhiChu] [nvarchar](1000) NULL,
+	[NgayDatHang] [datetime] NOT NULL,
+	[NgayCapNhat] [datetime] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[DonHangID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
 GO
-
--- ============================================================
---  KIỂM TRA KẾT QUẢ
--- ============================================================
-
-SELECT
-    COUNT(*) AS tong_so_bang
-FROM
-    INFORMATION_SCHEMA.TABLES
-WHERE
-    TABLE_TYPE = 'BASE TABLE';
+/****** Object:  Table [dbo].[DonViVanChuyen]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
 GO
-
-PRINT N'';
-PRINT N'Tạo database WebEcommerce thành công!';
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[DonViVanChuyen](
+	[DonViID] [int] IDENTITY(1,1) NOT NULL,
+	[TenDonVi] [nvarchar](200) NOT NULL,
+	[MaDonVi] [varchar](50) NOT NULL,
+	[Logo] [varchar](500) NULL,
+	[PhiVanChuyen] [decimal](18, 2) NOT NULL,
+	[ThoiGianGiaoTB] [varchar](100) NULL,
+	[TrangThai] [bit] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[DonViID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[GiaoDichThanhToan]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[GiaoDichThanhToan](
+	[GiaoDichID] [int] IDENTITY(1,1) NOT NULL,
+	[DonHangID] [int] NOT NULL,
+	[MaGiaoDich] [varchar](100) NULL,
+	[SoTien] [decimal](18, 2) NOT NULL,
+	[PhuongThucID] [int] NOT NULL,
+	[TrangThai] [varchar](20) NOT NULL,
+	[DuLieuPhanHoi] [nvarchar](max) NULL,
+	[NgayGiaoDich] [datetime] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[GiaoDichID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[GioHang]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[GioHang](
+	[GioHangID] [int] IDENTITY(1,1) NOT NULL,
+	[TaiKhoanID] [int] NULL,
+	[SessionID] [varchar](100) NULL,
+	[BienTheID] [int] NOT NULL,
+	[SoLuong] [int] NOT NULL,
+	[NgayThem] [datetime] NOT NULL,
+	[NgayCapNhat] [datetime] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[GioHangID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[HinhAnhSanPham]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[HinhAnhSanPham](
+	[HinhAnhID] [int] IDENTITY(1,1) NOT NULL,
+	[SanPhamID] [int] NOT NULL,
+	[BienTheID] [int] NULL,
+	[DuongDan] [varchar](500) NOT NULL,
+	[AltText] [nvarchar](300) NULL,
+	[LaAnhChinh] [bit] NOT NULL,
+	[ThuTu] [int] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[HinhAnhID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[HoaDonDienTu]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[HoaDonDienTu](
+	[HoaDonID] [int] IDENTITY(1,1) NOT NULL,
+	[DonHangID] [int] NOT NULL,
+	[MaHoaDon] [varchar](50) NOT NULL,
+	[NgayXuatHoaDon] [datetime] NOT NULL,
+	[TenCongTy] [nvarchar](200) NULL,
+	[MaSoThue] [varchar](50) NULL,
+	[DiaChiCongTy] [nvarchar](500) NULL,
+	[EmailNhanHoaDon] [varchar](255) NULL,
+	[TongTienChuaVAT] [decimal](18, 2) NOT NULL,
+	[VAT] [decimal](5, 2) NOT NULL,
+	[TongTienCoVAT] [decimal](18, 2) NOT NULL,
+	[DuongDanFile] [varchar](500) NULL,
+	[TrangThai] [varchar](20) NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[HoaDonID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Kho]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Kho](
+	[KhoID] [int] IDENTITY(1,1) NOT NULL,
+	[TenKho] [nvarchar](200) NOT NULL,
+	[DiaChi] [nvarchar](500) NULL,
+	[NguoiPhuTrach] [nvarchar](150) NULL,
+	[SoDienThoai] [varchar](20) NULL,
+	[TrangThai] [bit] NOT NULL,
+	[GhiChu] [nvarchar](500) NULL,
+	[NgayTao] [datetime] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[KhoID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[KhuyenMai]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[KhuyenMai](
+	[KhuyenMaiID] [int] IDENTITY(1,1) NOT NULL,
+	[TenKhuyenMai] [nvarchar](300) NOT NULL,
+	[MaVoucher] [varchar](50) NULL,
+	[LoaiKhuyenMai] [varchar](20) NOT NULL,
+	[GiaTri] [decimal](18, 2) NOT NULL,
+	[GiaTriToiDa] [decimal](18, 2) NULL,
+	[DonHangToiThieu] [decimal](18, 2) NOT NULL,
+	[SoLuongPhat] [int] NULL,
+	[SoLuongDaDung] [int] NOT NULL,
+	[GioiHanMoiUser] [int] NULL,
+	[ApDungChoHang] [varchar](20) NOT NULL,
+	[DanhMucApDung] [nvarchar](max) NULL,
+	[SanPhamApDung] [nvarchar](max) NULL,
+	[NgayBatDau] [datetime] NOT NULL,
+	[NgayKetThuc] [datetime] NOT NULL,
+	[TrangThai] [bit] NOT NULL,
+	[MoTa] [nvarchar](1000) NULL,
+	[NgayTao] [datetime] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[KhuyenMaiID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[LichSuDungVoucher]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[LichSuDungVoucher](
+	[LichSuID] [int] IDENTITY(1,1) NOT NULL,
+	[KhuyenMaiID] [int] NOT NULL,
+	[TaiKhoanID] [int] NOT NULL,
+	[DonHangID] [int] NULL,
+	[GiaTriGiam] [decimal](18, 2) NOT NULL,
+	[NgayDung] [datetime] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[LichSuID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[LichSuGiaoHang]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[LichSuGiaoHang](
+	[LichSuID] [int] IDENTITY(1,1) NOT NULL,
+	[DonHangID] [int] NOT NULL,
+	[TrangThai] [nvarchar](200) NOT NULL,
+	[MoTa] [nvarchar](500) NULL,
+	[ViTriHienTai] [nvarchar](300) NULL,
+	[NguoiCapNhatID] [int] NULL,
+	[ThoiGian] [datetime] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[LichSuID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[MauIn]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[MauIn](
+	[MauInID] [int] IDENTITY(1,1) NOT NULL,
+	[TenMau] [nvarchar](200) NOT NULL,
+	[LoaiMau] [varchar](30) NOT NULL,
+	[NoiDungHTML] [nvarchar](max) NOT NULL,
+	[LaMacDinh] [bit] NOT NULL,
+	[TrangThai] [bit] NOT NULL,
+	[NgayTao] [datetime] NOT NULL,
+	[NgayCapNhat] [datetime] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[MauInID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[NhaCungCap]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[NhaCungCap](
+	[NhaCungCapID] [int] IDENTITY(1,1) NOT NULL,
+	[TenNhaCungCap] [nvarchar](200) NOT NULL,
+	[MaSoThue] [varchar](50) NULL,
+	[DiaChi] [nvarchar](500) NULL,
+	[Email] [varchar](255) NULL,
+	[SoDienThoai] [varchar](20) NULL,
+	[NguoiLienHe] [nvarchar](150) NULL,
+	[TrangThai] [bit] NOT NULL,
+	[GhiChu] [nvarchar](1000) NULL,
+	[NgayTao] [datetime] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[NhaCungCapID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[PhieuKiemKho]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[PhieuKiemKho](
+	[PhieuKiemID] [int] IDENTITY(1,1) NOT NULL,
+	[MaPhieuKiem] [varchar](50) NOT NULL,
+	[KhoID] [int] NOT NULL,
+	[NguoiKiemID] [int] NOT NULL,
+	[NgayKiem] [datetime] NOT NULL,
+	[TrangThai] [varchar](20) NOT NULL,
+	[GhiChu] [nvarchar](1000) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[PhieuKiemID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[PhieuNhapHang]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[PhieuNhapHang](
+	[PhieuNhapID] [int] IDENTITY(1,1) NOT NULL,
+	[MaPhieuNhap] [varchar](50) NOT NULL,
+	[KhoID] [int] NOT NULL,
+	[NhaCungCapID] [int] NULL,
+	[NguoiTaoID] [int] NOT NULL,
+	[NgayNhap] [datetime] NOT NULL,
+	[TongTienHang] [decimal](18, 2) NOT NULL,
+	[TrangThai] [varchar](20) NOT NULL,
+	[GhiChu] [nvarchar](1000) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[PhieuNhapID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[PhuongThucThanhToan]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[PhuongThucThanhToan](
+	[PhuongThucID] [int] IDENTITY(1,1) NOT NULL,
+	[TenPhuongThuc] [nvarchar](100) NOT NULL,
+	[MaPhuongThuc] [varchar](50) NOT NULL,
+	[MoTa] [nvarchar](500) NULL,
+	[HinhAnh] [varchar](500) NULL,
+	[TrangThai] [bit] NOT NULL,
+	[ThuTu] [int] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[PhuongThucID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[QuanLyNguoiDung]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[QuanLyNguoiDung](
+	[QuanLyID] [int] IDENTITY(1,1) NOT NULL,
+	[TaiKhoanID] [int] NOT NULL,
+	[MaNhanVien] [varchar](50) NULL,
+	[ChucVu] [nvarchar](100) NULL,
+	[PhongBan] [nvarchar](100) NULL,
+	[NgayVaoLam] [date] NULL,
+	[GhiChu] [nvarchar](500) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[QuanLyID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[SanPham]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[SanPham](
+	[SanPhamID] [int] IDENTITY(1,1) NOT NULL,
+	[DanhMucID] [int] NOT NULL,
+	[NhaCungCapID] [int] NULL,
+	[TenSanPham] [nvarchar](300) NOT NULL,
+	[Slug] [varchar](300) NOT NULL,
+	[MaSanPham] [varchar](100) NOT NULL,
+	[MoTaNgan] [nvarchar](500) NULL,
+	[MoTaDai] [nvarchar](max) NULL,
+	[GiaGoc] [decimal](18, 2) NOT NULL,
+	[GiaBan] [decimal](18, 2) NOT NULL,
+	[TrangThai] [varchar](20) NOT NULL,
+	[NoiBat] [bit] NOT NULL,
+	[LuotXem] [int] NOT NULL,
+	[NgayTao] [datetime] NOT NULL,
+	[NgayCapNhat] [datetime] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[SanPhamID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[TaiKhoan]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[TaiKhoan](
+	[TaiKhoanID] [int] IDENTITY(1,1) NOT NULL,
+	[HoTen] [nvarchar](150) NOT NULL,
+	[Email] [varchar](255) NOT NULL,
+	[MatKhau] [varchar](255) NOT NULL,
+	[SoDienThoai] [varchar](20) NULL,
+	[VaiTro] [varchar](20) NOT NULL,
+	[AnhDaiDien] [varchar](500) NULL,
+	[TrangThai] [bit] NOT NULL,
+	[NgayTao] [datetime] NOT NULL,
+	[NgayCapNhat] [datetime] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[TaiKhoanID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[TheThanhVien]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[TheThanhVien](
+	[TheID] [int] IDENTITY(1,1) NOT NULL,
+	[TaiKhoanID] [int] NOT NULL,
+	[HangThe] [varchar](20) NOT NULL,
+	[DiemTichLuy] [int] NOT NULL,
+	[TongChiTieu] [decimal](18, 2) NOT NULL,
+	[NgayCapThe] [date] NOT NULL,
+	[NgayHetHan] [date] NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[TheID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[ThichDanhGia]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[ThichDanhGia](
+	[ThichID] [int] IDENTITY(1,1) NOT NULL,
+	[DanhGiaID] [int] NOT NULL,
+	[TaiKhoanID] [int] NOT NULL,
+	[NgayThich] [datetime] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[ThichID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[ThietLapCuaHang]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[ThietLapCuaHang](
+	[ThietLapID] [int] IDENTITY(1,1) NOT NULL,
+	[TenCuaHang] [nvarchar](200) NOT NULL,
+	[Logo] [varchar](500) NULL,
+	[Favicon] [varchar](500) NULL,
+	[Email] [varchar](255) NULL,
+	[SoDienThoai] [varchar](20) NULL,
+	[DiaChi] [nvarchar](500) NULL,
+	[MoTaNgan] [nvarchar](500) NULL,
+	[MetaTitle] [nvarchar](200) NULL,
+	[MetaDescription] [nvarchar](500) NULL,
+	[Facebook] [varchar](300) NULL,
+	[Instagram] [varchar](300) NULL,
+	[Zalo] [varchar](100) NULL,
+	[TikTok] [varchar](300) NULL,
+	[YouTube] [varchar](300) NULL,
+	[MaSoThue] [varchar](50) NULL,
+	[DonViTienTe] [varchar](10) NOT NULL,
+	[NgayCapNhat] [datetime] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[ThietLapID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[ThongBao]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[ThongBao](
+	[ThongBaoID] [int] IDENTITY(1,1) NOT NULL,
+	[TaiKhoanID] [int] NOT NULL,
+	[TieuDe] [nvarchar](300) NOT NULL,
+	[NoiDung] [nvarchar](1000) NOT NULL,
+	[LoaiThongBao] [varchar](30) NOT NULL,
+	[DuongDanLien] [varchar](500) NULL,
+	[DaDoc] [bit] NOT NULL,
+	[NgayTao] [datetime] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[ThongBaoID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[ThuocTinhSanPham]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[ThuocTinhSanPham](
+	[ThuocTinhID] [int] IDENTITY(1,1) NOT NULL,
+	[SanPhamID] [int] NOT NULL,
+	[TenThuocTinh] [nvarchar](100) NOT NULL,
+	[GiaTri] [nvarchar](300) NOT NULL,
+	[ThuTu] [int] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[ThuocTinhID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[YeuThich]    Script Date: 6/16/2026 11:51:54 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[YeuThich](
+	[YeuThichID] [int] IDENTITY(1,1) NOT NULL,
+	[TaiKhoanID] [int] NOT NULL,
+	[SanPhamID] [int] NOT NULL,
+	[NgayThem] [datetime] NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[YeuThichID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+SET IDENTITY_INSERT [dbo].[DonViVanChuyen] ON 
+GO
+INSERT [dbo].[DonViVanChuyen] ([DonViID], [TenDonVi], [MaDonVi], [Logo], [PhiVanChuyen], [ThoiGianGiaoTB], [TrangThai]) VALUES (1, N'Giao Hàng Nhanh', N'GHN', NULL, CAST(25000.00 AS Decimal(18, 2)), N'1-2 ngày làm vi?c', 1)
+GO
+INSERT [dbo].[DonViVanChuyen] ([DonViID], [TenDonVi], [MaDonVi], [Logo], [PhiVanChuyen], [ThoiGianGiaoTB], [TrangThai]) VALUES (2, N'Giao Hàng Tiết Kiệm', N'GHTK', NULL, CAST(20000.00 AS Decimal(18, 2)), N'3-5 ngày làm vi?c', 1)
+GO
+INSERT [dbo].[DonViVanChuyen] ([DonViID], [TenDonVi], [MaDonVi], [Logo], [PhiVanChuyen], [ThoiGianGiaoTB], [TrangThai]) VALUES (3, N'Viettel Post', N'VIETTELPOST', NULL, CAST(22000.00 AS Decimal(18, 2)), N'2-4 ngày làm vi?c', 1)
+GO
+INSERT [dbo].[DonViVanChuyen] ([DonViID], [TenDonVi], [MaDonVi], [Logo], [PhiVanChuyen], [ThoiGianGiaoTB], [TrangThai]) VALUES (4, N'BEST Express', N'BEST', NULL, CAST(18000.00 AS Decimal(18, 2)), N'3-5 ngày làm vi?c', 1)
+GO
+SET IDENTITY_INSERT [dbo].[DonViVanChuyen] OFF
+GO
+SET IDENTITY_INSERT [dbo].[MauIn] ON 
+GO
+INSERT [dbo].[MauIn] ([MauInID], [TenMau], [LoaiMau], [NoiDungHTML], [LaMacDinh], [TrangThai], [NgayTao], [NgayCapNhat]) VALUES (1, N'Hóa đơn bán hàng mặc định', N'HoaDon', N'<html><body><h1>{{TenCuaHang}}</h1><p>Mã HĐ: {{MaHoaDon}}</p></body></html>', 1, 1, CAST(N'2026-06-07T22:33:36.080' AS DateTime), NULL)
+GO
+INSERT [dbo].[MauIn] ([MauInID], [TenMau], [LoaiMau], [NoiDungHTML], [LaMacDinh], [TrangThai], [NgayTao], [NgayCapNhat]) VALUES (2, N'Phiếu giao hàng mặc định', N'PhieuGiaoHang', N'<html><body><h1>PHIẾU GIAO HÀNG</h1><p>Mã ĐH: {{MaDonHang}}</p></body></html>', 1, 1, CAST(N'2026-06-07T22:33:36.080' AS DateTime), NULL)
+GO
+SET IDENTITY_INSERT [dbo].[MauIn] OFF
+GO
+SET IDENTITY_INSERT [dbo].[PhuongThucThanhToan] ON 
+GO
+INSERT [dbo].[PhuongThucThanhToan] ([PhuongThucID], [TenPhuongThuc], [MaPhuongThuc], [MoTa], [HinhAnh], [TrangThai], [ThuTu]) VALUES (1, N'Thanh toán khi nhận hàng', N'COD', N'Trả tiền mặt khi nhận hàng', NULL, 1, 1)
+GO
+INSERT [dbo].[PhuongThucThanhToan] ([PhuongThucID], [TenPhuongThuc], [MaPhuongThuc], [MoTa], [HinhAnh], [TrangThai], [ThuTu]) VALUES (2, N'VNPay', N'VNPAY', N'Thanh toán qua cổng VNPay', NULL, 1, 2)
+GO
+INSERT [dbo].[PhuongThucThanhToan] ([PhuongThucID], [TenPhuongThuc], [MaPhuongThuc], [MoTa], [HinhAnh], [TrangThai], [ThuTu]) VALUES (3, N'MoMo', N'MOMO', N'Thanh toán qua ví MoMo', NULL, 1, 3)
+GO
+INSERT [dbo].[PhuongThucThanhToan] ([PhuongThucID], [TenPhuongThuc], [MaPhuongThuc], [MoTa], [HinhAnh], [TrangThai], [ThuTu]) VALUES (4, N'ZaloPay', N'ZALOPAY', N'Thanh toán qua ZaloPay', NULL, 1, 4)
+GO
+INSERT [dbo].[PhuongThucThanhToan] ([PhuongThucID], [TenPhuongThuc], [MaPhuongThuc], [MoTa], [HinhAnh], [TrangThai], [ThuTu]) VALUES (5, N'Chuyển khoản ngân hàng', N'BANKING', N'Chuyển khoản trực tiếp', NULL, 1, 5)
+GO
+SET IDENTITY_INSERT [dbo].[PhuongThucThanhToan] OFF
+GO
+SET IDENTITY_INSERT [dbo].[TaiKhoan] ON 
+GO
+INSERT [dbo].[TaiKhoan] ([TaiKhoanID], [HoTen], [Email], [MatKhau], [SoDienThoai], [VaiTro], [AnhDaiDien], [TrangThai], [NgayTao], [NgayCapNhat]) VALUES (1, N'FashionGang Admin', N'admin@fashiongang.vn', N'$2a$10$examplehashplaceholderreplacewithrealbcrypthash', NULL, N'Admin', NULL, 1, CAST(N'2026-06-07T22:33:36.080' AS DateTime), NULL)
+GO
+SET IDENTITY_INSERT [dbo].[TaiKhoan] OFF
+GO
+SET IDENTITY_INSERT [dbo].[ThietLapCuaHang] ON 
+GO
+INSERT [dbo].[ThietLapCuaHang] ([ThietLapID], [TenCuaHang], [Logo], [Favicon], [Email], [SoDienThoai], [DiaChi], [MoTaNgan], [MetaTitle], [MetaDescription], [Facebook], [Instagram], [Zalo], [TikTok], [YouTube], [MaSoThue], [DonViTienTe], [NgayCapNhat]) VALUES (1, N'FashionGang', NULL, NULL, N'hello@fashiongang.vn', N'1900-xxxx', N'123 Đường Thời Trang, Quận 1, TP. Hồ Chí Minh', N'Thời trang trẻ - Phong cách riêng', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, N'VND', CAST(N'2026-06-07T22:33:36.080' AS DateTime))
+GO
+SET IDENTITY_INSERT [dbo].[ThietLapCuaHang] OFF
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [UQ__BienTheS__3987CEF4885DCCF4]    Script Date: 6/16/2026 11:51:54 PM ******/
+ALTER TABLE [dbo].[BienTheSanPham] ADD UNIQUE NONCLUSTERED 
+(
+	[MaBienThe] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [UQ__CauHinhT__BAE495B0F85A2177]    Script Date: 6/16/2026 11:51:54 PM ******/
+ALTER TABLE [dbo].[CauHinhTrangChu] ADD UNIQUE NONCLUSTERED 
+(
+	[KhoaConfig] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+/****** Object:  Index [UQ__DanhGiaD__D159F4DF928E0B3A]    Script Date: 6/16/2026 11:51:54 PM ******/
+ALTER TABLE [dbo].[DanhGiaDonHang] ADD UNIQUE NONCLUSTERED 
+(
+	[DonHangID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [UQ__DanhMuc__BC7B5FB617142A71]    Script Date: 6/16/2026 11:51:54 PM ******/
+ALTER TABLE [dbo].[DanhMuc] ADD UNIQUE NONCLUSTERED 
+(
+	[Slug] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [UQ__DonHang__129584ACBCCA6AA3]    Script Date: 6/16/2026 11:51:54 PM ******/
+ALTER TABLE [dbo].[DonHang] ADD UNIQUE NONCLUSTERED 
+(
+	[MaDonHang] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [UQ__DonViVan__DDA5A6CE3BE8F921]    Script Date: 6/16/2026 11:51:54 PM ******/
+ALTER TABLE [dbo].[DonViVanChuyen] ADD UNIQUE NONCLUSTERED 
+(
+	[MaDonVi] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [UQ__HoaDonDi__835ED13AC4E7E4B7]    Script Date: 6/16/2026 11:51:54 PM ******/
+ALTER TABLE [dbo].[HoaDonDienTu] ADD UNIQUE NONCLUSTERED 
+(
+	[MaHoaDon] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+/****** Object:  Index [UQ__HoaDonDi__D159F4DFDF876B69]    Script Date: 6/16/2026 11:51:54 PM ******/
+ALTER TABLE [dbo].[HoaDonDienTu] ADD UNIQUE NONCLUSTERED 
+(
+	[DonHangID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [UQ__KhuyenMa__0AAC5B101EE3DE58]    Script Date: 6/16/2026 11:51:54 PM ******/
+ALTER TABLE [dbo].[KhuyenMai] ADD UNIQUE NONCLUSTERED 
+(
+	[MaVoucher] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [UQ__PhieuKie__F986232CFEEFC2BE]    Script Date: 6/16/2026 11:51:54 PM ******/
+ALTER TABLE [dbo].[PhieuKiemKho] ADD UNIQUE NONCLUSTERED 
+(
+	[MaPhieuKiem] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [UQ__PhieuNha__1470EF3A62A9F068]    Script Date: 6/16/2026 11:51:54 PM ******/
+ALTER TABLE [dbo].[PhieuNhapHang] ADD UNIQUE NONCLUSTERED 
+(
+	[MaPhieuNhap] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [UQ__PhuongTh__35F7404F8D727D7D]    Script Date: 6/16/2026 11:51:54 PM ******/
+ALTER TABLE [dbo].[PhuongThucThanhToan] ADD UNIQUE NONCLUSTERED 
+(
+	[MaPhuongThuc] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+/****** Object:  Index [UQ__QuanLyNg__9A124B642F44E57E]    Script Date: 6/16/2026 11:51:54 PM ******/
+ALTER TABLE [dbo].[QuanLyNguoiDung] ADD UNIQUE NONCLUSTERED 
+(
+	[TaiKhoanID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [UQ__SanPham__BC7B5FB6E56C73E6]    Script Date: 6/16/2026 11:51:54 PM ******/
+ALTER TABLE [dbo].[SanPham] ADD UNIQUE NONCLUSTERED 
+(
+	[Slug] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [UQ__SanPham__FAC7442C0E727EB6]    Script Date: 6/16/2026 11:51:54 PM ******/
+ALTER TABLE [dbo].[SanPham] ADD UNIQUE NONCLUSTERED 
+(
+	[MaSanPham] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [UQ__TaiKhoan__A9D10534A211C170]    Script Date: 6/16/2026 11:51:54 PM ******/
+ALTER TABLE [dbo].[TaiKhoan] ADD UNIQUE NONCLUSTERED 
+(
+	[Email] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+/****** Object:  Index [UQ__TheThanh__9A124B64A750105C]    Script Date: 6/16/2026 11:51:54 PM ******/
+ALTER TABLE [dbo].[TheThanhVien] ADD UNIQUE NONCLUSTERED 
+(
+	[TaiKhoanID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+/****** Object:  Index [UQ_ThichDanhGia]    Script Date: 6/16/2026 11:51:54 PM ******/
+ALTER TABLE [dbo].[ThichDanhGia] ADD  CONSTRAINT [UQ_ThichDanhGia] UNIQUE NONCLUSTERED 
+(
+	[DanhGiaID] ASC,
+	[TaiKhoanID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+/****** Object:  Index [UQ_YeuThich]    Script Date: 6/16/2026 11:51:54 PM ******/
+ALTER TABLE [dbo].[YeuThich] ADD  CONSTRAINT [UQ_YeuThich] UNIQUE NONCLUSTERED 
+(
+	[TaiKhoanID] ASC,
+	[SanPhamID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[Banner] ADD  DEFAULT ('TrangChu') FOR [ViTri]
+GO
+ALTER TABLE [dbo].[Banner] ADD  DEFAULT ((0)) FOR [ThuTu]
+GO
+ALTER TABLE [dbo].[Banner] ADD  DEFAULT ((1)) FOR [TrangThai]
+GO
+ALTER TABLE [dbo].[Banner] ADD  DEFAULT (getdate()) FOR [NgayTao]
+GO
+ALTER TABLE [dbo].[BienTheSanPham] ADD  DEFAULT ((0)) FOR [SoLuongTon]
+GO
+ALTER TABLE [dbo].[BienTheSanPham] ADD  DEFAULT ((1)) FOR [TrangThai]
+GO
+ALTER TABLE [dbo].[CauHinhTrangChu] ADD  DEFAULT ('Text') FOR [LoaiDuLieu]
+GO
+ALTER TABLE [dbo].[CauHinhTrangChu] ADD  DEFAULT (getdate()) FOR [NgayCapNhat]
+GO
+ALTER TABLE [dbo].[DanhGiaCuaHang] ADD  DEFAULT ('ChoDuyet') FOR [TrangThai]
+GO
+ALTER TABLE [dbo].[DanhGiaCuaHang] ADD  DEFAULT (getdate()) FOR [NgayDanhGia]
+GO
+ALTER TABLE [dbo].[DanhGiaDonHang] ADD  DEFAULT (getdate()) FOR [NgayDanhGia]
+GO
+ALTER TABLE [dbo].[DanhGiaSanPham] ADD  DEFAULT ((0)) FOR [DaXacMinh]
+GO
+ALTER TABLE [dbo].[DanhGiaSanPham] ADD  DEFAULT ('ChoDuyet') FOR [TrangThai]
+GO
+ALTER TABLE [dbo].[DanhGiaSanPham] ADD  DEFAULT (getdate()) FOR [NgayDanhGia]
+GO
+ALTER TABLE [dbo].[DanhMuc] ADD  DEFAULT ((0)) FOR [ThuTuHienThi]
+GO
+ALTER TABLE [dbo].[DanhMuc] ADD  DEFAULT ((1)) FOR [TrangThai]
+GO
+ALTER TABLE [dbo].[DanhMuc] ADD  DEFAULT (getdate()) FOR [NgayTao]
+GO
+ALTER TABLE [dbo].[DiaChiGiaoHang] ADD  DEFAULT ((0)) FOR [LaMacDinh]
+GO
+ALTER TABLE [dbo].[DiaChiGiaoHang] ADD  DEFAULT (getdate()) FOR [NgayTao]
+GO
+ALTER TABLE [dbo].[DonHang] ADD  DEFAULT ((0)) FOR [PhiVanChuyen]
+GO
+ALTER TABLE [dbo].[DonHang] ADD  DEFAULT ((0)) FOR [GiamGia]
+GO
+ALTER TABLE [dbo].[DonHang] ADD  DEFAULT ('ChoDuyet') FOR [TrangThaiDonHang]
+GO
+ALTER TABLE [dbo].[DonHang] ADD  DEFAULT ('ChuaThanhToan') FOR [TrangThaiThanhToan]
+GO
+ALTER TABLE [dbo].[DonHang] ADD  DEFAULT (getdate()) FOR [NgayDatHang]
+GO
+ALTER TABLE [dbo].[DonViVanChuyen] ADD  DEFAULT ((0)) FOR [PhiVanChuyen]
+GO
+ALTER TABLE [dbo].[DonViVanChuyen] ADD  DEFAULT ((1)) FOR [TrangThai]
+GO
+ALTER TABLE [dbo].[GiaoDichThanhToan] ADD  DEFAULT ('DangXuLy') FOR [TrangThai]
+GO
+ALTER TABLE [dbo].[GiaoDichThanhToan] ADD  DEFAULT (getdate()) FOR [NgayGiaoDich]
+GO
+ALTER TABLE [dbo].[GioHang] ADD  DEFAULT ((1)) FOR [SoLuong]
+GO
+ALTER TABLE [dbo].[GioHang] ADD  DEFAULT (getdate()) FOR [NgayThem]
+GO
+ALTER TABLE [dbo].[HinhAnhSanPham] ADD  DEFAULT ((0)) FOR [LaAnhChinh]
+GO
+ALTER TABLE [dbo].[HinhAnhSanPham] ADD  DEFAULT ((0)) FOR [ThuTu]
+GO
+ALTER TABLE [dbo].[HoaDonDienTu] ADD  DEFAULT (getdate()) FOR [NgayXuatHoaDon]
+GO
+ALTER TABLE [dbo].[HoaDonDienTu] ADD  DEFAULT ((0)) FOR [VAT]
+GO
+ALTER TABLE [dbo].[HoaDonDienTu] ADD  DEFAULT ('DaXuat') FOR [TrangThai]
+GO
+ALTER TABLE [dbo].[Kho] ADD  DEFAULT ((1)) FOR [TrangThai]
+GO
+ALTER TABLE [dbo].[Kho] ADD  DEFAULT (getdate()) FOR [NgayTao]
+GO
+ALTER TABLE [dbo].[KhuyenMai] ADD  DEFAULT ((0)) FOR [DonHangToiThieu]
+GO
+ALTER TABLE [dbo].[KhuyenMai] ADD  DEFAULT ((0)) FOR [SoLuongDaDung]
+GO
+ALTER TABLE [dbo].[KhuyenMai] ADD  DEFAULT ((1)) FOR [GioiHanMoiUser]
+GO
+ALTER TABLE [dbo].[KhuyenMai] ADD  DEFAULT ('ToanBo') FOR [ApDungChoHang]
+GO
+ALTER TABLE [dbo].[KhuyenMai] ADD  DEFAULT ((1)) FOR [TrangThai]
+GO
+ALTER TABLE [dbo].[KhuyenMai] ADD  DEFAULT (getdate()) FOR [NgayTao]
+GO
+ALTER TABLE [dbo].[LichSuDungVoucher] ADD  DEFAULT (getdate()) FOR [NgayDung]
+GO
+ALTER TABLE [dbo].[LichSuGiaoHang] ADD  DEFAULT (getdate()) FOR [ThoiGian]
+GO
+ALTER TABLE [dbo].[MauIn] ADD  DEFAULT ((0)) FOR [LaMacDinh]
+GO
+ALTER TABLE [dbo].[MauIn] ADD  DEFAULT ((1)) FOR [TrangThai]
+GO
+ALTER TABLE [dbo].[MauIn] ADD  DEFAULT (getdate()) FOR [NgayTao]
+GO
+ALTER TABLE [dbo].[NhaCungCap] ADD  DEFAULT ((1)) FOR [TrangThai]
+GO
+ALTER TABLE [dbo].[NhaCungCap] ADD  DEFAULT (getdate()) FOR [NgayTao]
+GO
+ALTER TABLE [dbo].[PhieuKiemKho] ADD  DEFAULT (getdate()) FOR [NgayKiem]
+GO
+ALTER TABLE [dbo].[PhieuKiemKho] ADD  DEFAULT ('DangKiem') FOR [TrangThai]
+GO
+ALTER TABLE [dbo].[PhieuNhapHang] ADD  DEFAULT (getdate()) FOR [NgayNhap]
+GO
+ALTER TABLE [dbo].[PhieuNhapHang] ADD  DEFAULT ((0)) FOR [TongTienHang]
+GO
+ALTER TABLE [dbo].[PhieuNhapHang] ADD  DEFAULT ('NhapKho') FOR [TrangThai]
+GO
+ALTER TABLE [dbo].[PhuongThucThanhToan] ADD  DEFAULT ((1)) FOR [TrangThai]
+GO
+ALTER TABLE [dbo].[PhuongThucThanhToan] ADD  DEFAULT ((0)) FOR [ThuTu]
+GO
+ALTER TABLE [dbo].[SanPham] ADD  DEFAULT ('DangBan') FOR [TrangThai]
+GO
+ALTER TABLE [dbo].[SanPham] ADD  DEFAULT ((0)) FOR [NoiBat]
+GO
+ALTER TABLE [dbo].[SanPham] ADD  DEFAULT ((0)) FOR [LuotXem]
+GO
+ALTER TABLE [dbo].[SanPham] ADD  DEFAULT (getdate()) FOR [NgayTao]
+GO
+ALTER TABLE [dbo].[TaiKhoan] ADD  DEFAULT ('KhachHang') FOR [VaiTro]
+GO
+ALTER TABLE [dbo].[TaiKhoan] ADD  DEFAULT ((1)) FOR [TrangThai]
+GO
+ALTER TABLE [dbo].[TaiKhoan] ADD  DEFAULT (getdate()) FOR [NgayTao]
+GO
+ALTER TABLE [dbo].[TheThanhVien] ADD  DEFAULT ('Dong') FOR [HangThe]
+GO
+ALTER TABLE [dbo].[TheThanhVien] ADD  DEFAULT ((0)) FOR [DiemTichLuy]
+GO
+ALTER TABLE [dbo].[TheThanhVien] ADD  DEFAULT ((0)) FOR [TongChiTieu]
+GO
+ALTER TABLE [dbo].[TheThanhVien] ADD  DEFAULT (CONVERT([date],getdate())) FOR [NgayCapThe]
+GO
+ALTER TABLE [dbo].[ThichDanhGia] ADD  DEFAULT (getdate()) FOR [NgayThich]
+GO
+ALTER TABLE [dbo].[ThietLapCuaHang] ADD  DEFAULT (N'FashionGang') FOR [TenCuaHang]
+GO
+ALTER TABLE [dbo].[ThietLapCuaHang] ADD  DEFAULT ('VND') FOR [DonViTienTe]
+GO
+ALTER TABLE [dbo].[ThietLapCuaHang] ADD  DEFAULT (getdate()) FOR [NgayCapNhat]
+GO
+ALTER TABLE [dbo].[ThongBao] ADD  DEFAULT ('HeThong') FOR [LoaiThongBao]
+GO
+ALTER TABLE [dbo].[ThongBao] ADD  DEFAULT ((0)) FOR [DaDoc]
+GO
+ALTER TABLE [dbo].[ThongBao] ADD  DEFAULT (getdate()) FOR [NgayTao]
+GO
+ALTER TABLE [dbo].[ThuocTinhSanPham] ADD  DEFAULT ((0)) FOR [ThuTu]
+GO
+ALTER TABLE [dbo].[YeuThich] ADD  DEFAULT (getdate()) FOR [NgayThem]
+GO
+ALTER TABLE [dbo].[BienTheSanPham]  WITH CHECK ADD FOREIGN KEY([SanPhamID])
+REFERENCES [dbo].[SanPham] ([SanPhamID])
+GO
+ALTER TABLE [dbo].[CauHinhTrangChu]  WITH CHECK ADD FOREIGN KEY([NguoiCapNhatID])
+REFERENCES [dbo].[TaiKhoan] ([TaiKhoanID])
+GO
+ALTER TABLE [dbo].[ChiTietDonHang]  WITH CHECK ADD FOREIGN KEY([BienTheID])
+REFERENCES [dbo].[BienTheSanPham] ([BienTheID])
+GO
+ALTER TABLE [dbo].[ChiTietDonHang]  WITH CHECK ADD FOREIGN KEY([DonHangID])
+REFERENCES [dbo].[DonHang] ([DonHangID])
+GO
+ALTER TABLE [dbo].[ChiTietKiemKho]  WITH CHECK ADD FOREIGN KEY([BienTheID])
+REFERENCES [dbo].[BienTheSanPham] ([BienTheID])
+GO
+ALTER TABLE [dbo].[ChiTietKiemKho]  WITH CHECK ADD FOREIGN KEY([PhieuKiemID])
+REFERENCES [dbo].[PhieuKiemKho] ([PhieuKiemID])
+GO
+ALTER TABLE [dbo].[ChiTietPhieuNhap]  WITH CHECK ADD FOREIGN KEY([BienTheID])
+REFERENCES [dbo].[BienTheSanPham] ([BienTheID])
+GO
+ALTER TABLE [dbo].[ChiTietPhieuNhap]  WITH CHECK ADD FOREIGN KEY([PhieuNhapID])
+REFERENCES [dbo].[PhieuNhapHang] ([PhieuNhapID])
+GO
+ALTER TABLE [dbo].[DanhGiaCuaHang]  WITH CHECK ADD FOREIGN KEY([TaiKhoanID])
+REFERENCES [dbo].[TaiKhoan] ([TaiKhoanID])
+GO
+ALTER TABLE [dbo].[DanhGiaDonHang]  WITH CHECK ADD FOREIGN KEY([DonHangID])
+REFERENCES [dbo].[DonHang] ([DonHangID])
+GO
+ALTER TABLE [dbo].[DanhGiaDonHang]  WITH CHECK ADD FOREIGN KEY([TaiKhoanID])
+REFERENCES [dbo].[TaiKhoan] ([TaiKhoanID])
+GO
+ALTER TABLE [dbo].[DanhGiaSanPham]  WITH CHECK ADD FOREIGN KEY([DonHangID])
+REFERENCES [dbo].[DonHang] ([DonHangID])
+GO
+ALTER TABLE [dbo].[DanhGiaSanPham]  WITH CHECK ADD FOREIGN KEY([SanPhamID])
+REFERENCES [dbo].[SanPham] ([SanPhamID])
+GO
+ALTER TABLE [dbo].[DanhGiaSanPham]  WITH CHECK ADD FOREIGN KEY([TaiKhoanID])
+REFERENCES [dbo].[TaiKhoan] ([TaiKhoanID])
+GO
+ALTER TABLE [dbo].[DanhMuc]  WITH CHECK ADD FOREIGN KEY([DanhMucChaID])
+REFERENCES [dbo].[DanhMuc] ([DanhMucID])
+GO
+ALTER TABLE [dbo].[DiaChiGiaoHang]  WITH CHECK ADD FOREIGN KEY([TaiKhoanID])
+REFERENCES [dbo].[TaiKhoan] ([TaiKhoanID])
+GO
+ALTER TABLE [dbo].[DonHang]  WITH CHECK ADD FOREIGN KEY([DonViVanChuyenID])
+REFERENCES [dbo].[DonViVanChuyen] ([DonViID])
+GO
+ALTER TABLE [dbo].[DonHang]  WITH CHECK ADD FOREIGN KEY([KhuyenMaiID])
+REFERENCES [dbo].[KhuyenMai] ([KhuyenMaiID])
+GO
+ALTER TABLE [dbo].[DonHang]  WITH CHECK ADD FOREIGN KEY([PhuongThucID])
+REFERENCES [dbo].[PhuongThucThanhToan] ([PhuongThucID])
+GO
+ALTER TABLE [dbo].[DonHang]  WITH CHECK ADD FOREIGN KEY([TaiKhoanID])
+REFERENCES [dbo].[TaiKhoan] ([TaiKhoanID])
+GO
+ALTER TABLE [dbo].[GiaoDichThanhToan]  WITH CHECK ADD FOREIGN KEY([DonHangID])
+REFERENCES [dbo].[DonHang] ([DonHangID])
+GO
+ALTER TABLE [dbo].[GiaoDichThanhToan]  WITH CHECK ADD FOREIGN KEY([PhuongThucID])
+REFERENCES [dbo].[PhuongThucThanhToan] ([PhuongThucID])
+GO
+ALTER TABLE [dbo].[GioHang]  WITH CHECK ADD FOREIGN KEY([BienTheID])
+REFERENCES [dbo].[BienTheSanPham] ([BienTheID])
+GO
+ALTER TABLE [dbo].[GioHang]  WITH CHECK ADD FOREIGN KEY([TaiKhoanID])
+REFERENCES [dbo].[TaiKhoan] ([TaiKhoanID])
+GO
+ALTER TABLE [dbo].[HinhAnhSanPham]  WITH CHECK ADD FOREIGN KEY([BienTheID])
+REFERENCES [dbo].[BienTheSanPham] ([BienTheID])
+GO
+ALTER TABLE [dbo].[HinhAnhSanPham]  WITH CHECK ADD FOREIGN KEY([SanPhamID])
+REFERENCES [dbo].[SanPham] ([SanPhamID])
+GO
+ALTER TABLE [dbo].[HoaDonDienTu]  WITH CHECK ADD FOREIGN KEY([DonHangID])
+REFERENCES [dbo].[DonHang] ([DonHangID])
+GO
+ALTER TABLE [dbo].[LichSuDungVoucher]  WITH CHECK ADD FOREIGN KEY([KhuyenMaiID])
+REFERENCES [dbo].[KhuyenMai] ([KhuyenMaiID])
+GO
+ALTER TABLE [dbo].[LichSuDungVoucher]  WITH CHECK ADD FOREIGN KEY([TaiKhoanID])
+REFERENCES [dbo].[TaiKhoan] ([TaiKhoanID])
+GO
+ALTER TABLE [dbo].[LichSuDungVoucher]  WITH CHECK ADD  CONSTRAINT [FK_LichSuVoucher_DonHang] FOREIGN KEY([DonHangID])
+REFERENCES [dbo].[DonHang] ([DonHangID])
+GO
+ALTER TABLE [dbo].[LichSuDungVoucher] CHECK CONSTRAINT [FK_LichSuVoucher_DonHang]
+GO
+ALTER TABLE [dbo].[LichSuGiaoHang]  WITH CHECK ADD FOREIGN KEY([DonHangID])
+REFERENCES [dbo].[DonHang] ([DonHangID])
+GO
+ALTER TABLE [dbo].[LichSuGiaoHang]  WITH CHECK ADD FOREIGN KEY([NguoiCapNhatID])
+REFERENCES [dbo].[TaiKhoan] ([TaiKhoanID])
+GO
+ALTER TABLE [dbo].[PhieuKiemKho]  WITH CHECK ADD FOREIGN KEY([KhoID])
+REFERENCES [dbo].[Kho] ([KhoID])
+GO
+ALTER TABLE [dbo].[PhieuKiemKho]  WITH CHECK ADD FOREIGN KEY([NguoiKiemID])
+REFERENCES [dbo].[TaiKhoan] ([TaiKhoanID])
+GO
+ALTER TABLE [dbo].[PhieuNhapHang]  WITH CHECK ADD FOREIGN KEY([KhoID])
+REFERENCES [dbo].[Kho] ([KhoID])
+GO
+ALTER TABLE [dbo].[PhieuNhapHang]  WITH CHECK ADD FOREIGN KEY([NguoiTaoID])
+REFERENCES [dbo].[TaiKhoan] ([TaiKhoanID])
+GO
+ALTER TABLE [dbo].[PhieuNhapHang]  WITH CHECK ADD FOREIGN KEY([NhaCungCapID])
+REFERENCES [dbo].[NhaCungCap] ([NhaCungCapID])
+GO
+ALTER TABLE [dbo].[QuanLyNguoiDung]  WITH CHECK ADD FOREIGN KEY([TaiKhoanID])
+REFERENCES [dbo].[TaiKhoan] ([TaiKhoanID])
+GO
+ALTER TABLE [dbo].[SanPham]  WITH CHECK ADD FOREIGN KEY([DanhMucID])
+REFERENCES [dbo].[DanhMuc] ([DanhMucID])
+GO
+ALTER TABLE [dbo].[SanPham]  WITH CHECK ADD FOREIGN KEY([NhaCungCapID])
+REFERENCES [dbo].[NhaCungCap] ([NhaCungCapID])
+GO
+ALTER TABLE [dbo].[TheThanhVien]  WITH CHECK ADD FOREIGN KEY([TaiKhoanID])
+REFERENCES [dbo].[TaiKhoan] ([TaiKhoanID])
+GO
+ALTER TABLE [dbo].[ThichDanhGia]  WITH CHECK ADD FOREIGN KEY([DanhGiaID])
+REFERENCES [dbo].[DanhGiaSanPham] ([DanhGiaID])
+GO
+ALTER TABLE [dbo].[ThichDanhGia]  WITH CHECK ADD FOREIGN KEY([TaiKhoanID])
+REFERENCES [dbo].[TaiKhoan] ([TaiKhoanID])
+GO
+ALTER TABLE [dbo].[ThongBao]  WITH CHECK ADD FOREIGN KEY([TaiKhoanID])
+REFERENCES [dbo].[TaiKhoan] ([TaiKhoanID])
+GO
+ALTER TABLE [dbo].[ThuocTinhSanPham]  WITH CHECK ADD FOREIGN KEY([SanPhamID])
+REFERENCES [dbo].[SanPham] ([SanPhamID])
+GO
+ALTER TABLE [dbo].[YeuThich]  WITH CHECK ADD FOREIGN KEY([SanPhamID])
+REFERENCES [dbo].[SanPham] ([SanPhamID])
+GO
+ALTER TABLE [dbo].[YeuThich]  WITH CHECK ADD FOREIGN KEY([TaiKhoanID])
+REFERENCES [dbo].[TaiKhoan] ([TaiKhoanID])
+GO
+ALTER TABLE [dbo].[Banner]  WITH CHECK ADD CHECK  (([ViTri]='Banner3' OR [ViTri]='Banner2' OR [ViTri]='QuangCao' OR [ViTri]='DanhMuc' OR [ViTri]='TrangChu'))
+GO
+ALTER TABLE [dbo].[CauHinhTrangChu]  WITH CHECK ADD CHECK  (([LoaiDuLieu]='Boolean' OR [LoaiDuLieu]='Number' OR [LoaiDuLieu]='HTML' OR [LoaiDuLieu]='JSON' OR [LoaiDuLieu]='Text'))
+GO
+ALTER TABLE [dbo].[DanhGiaCuaHang]  WITH CHECK ADD CHECK  (([SoSao]>=(1) AND [SoSao]<=(5)))
+GO
+ALTER TABLE [dbo].[DanhGiaCuaHang]  WITH CHECK ADD CHECK  (([TrangThai]='TuChoi' OR [TrangThai]='DaDuyet' OR [TrangThai]='ChoDuyet'))
+GO
+ALTER TABLE [dbo].[DanhGiaDonHang]  WITH CHECK ADD CHECK  (([SoSaoGiaoHang]>=(1) AND [SoSaoGiaoHang]<=(5)))
+GO
+ALTER TABLE [dbo].[DanhGiaDonHang]  WITH CHECK ADD CHECK  (([SoSaoDongGoi]>=(1) AND [SoSaoDongGoi]<=(5)))
+GO
+ALTER TABLE [dbo].[DanhGiaSanPham]  WITH CHECK ADD CHECK  (([SoSao]>=(1) AND [SoSao]<=(5)))
+GO
+ALTER TABLE [dbo].[DanhGiaSanPham]  WITH CHECK ADD CHECK  (([TrangThai]='TuChoi' OR [TrangThai]='DaDuyet' OR [TrangThai]='ChoDuyet'))
+GO
+ALTER TABLE [dbo].[DonHang]  WITH CHECK ADD CHECK  (([TrangThaiDonHang]='DaHuy' OR [TrangThaiDonHang]='HoanHang' OR [TrangThaiDonHang]='DaGiao' OR [TrangThaiDonHang]='DangGiao' OR [TrangThaiDonHang]='DaGiaoVanChuyen' OR [TrangThaiDonHang]='DangDongGoi' OR [TrangThaiDonHang]='DaXacNhan' OR [TrangThaiDonHang]='ChoDuyet'))
+GO
+ALTER TABLE [dbo].[DonHang]  WITH CHECK ADD CHECK  (([TrangThaiThanhToan]='HoanTien' OR [TrangThaiThanhToan]='DaThanhToan' OR [TrangThaiThanhToan]='ChuaThanhToan'))
+GO
+ALTER TABLE [dbo].[GiaoDichThanhToan]  WITH CHECK ADD CHECK  (([TrangThai]='HoanTien' OR [TrangThai]='ThatBai' OR [TrangThai]='ThanhCong' OR [TrangThai]='DangXuLy'))
+GO
+ALTER TABLE [dbo].[GioHang]  WITH CHECK ADD  CONSTRAINT [CHK_GioHang_Owner] CHECK  (([TaiKhoanID] IS NOT NULL OR [SessionID] IS NOT NULL))
+GO
+ALTER TABLE [dbo].[GioHang] CHECK CONSTRAINT [CHK_GioHang_Owner]
+GO
+ALTER TABLE [dbo].[HoaDonDienTu]  WITH CHECK ADD CHECK  (([TrangThai]='DaHuy' OR [TrangThai]='DaXuat'))
+GO
+ALTER TABLE [dbo].[KhuyenMai]  WITH CHECK ADD CHECK  (([ApDungChoHang]='SanPham' OR [ApDungChoHang]='DanhMuc' OR [ApDungChoHang]='ToanBo'))
+GO
+ALTER TABLE [dbo].[KhuyenMai]  WITH CHECK ADD CHECK  (([LoaiKhuyenMai]='QuaTang' OR [LoaiKhuyenMai]='MienPhiVanChuyen' OR [LoaiKhuyenMai]='SoTienCo' OR [LoaiKhuyenMai]='PhanTram'))
+GO
+ALTER TABLE [dbo].[MauIn]  WITH CHECK ADD CHECK  (([LoaiMau]='BaoCao' OR [LoaiMau]='KiemKho' OR [LoaiMau]='PhieuNhap' OR [LoaiMau]='PhieuGiaoHang' OR [LoaiMau]='HoaDon'))
+GO
+ALTER TABLE [dbo].[PhieuKiemKho]  WITH CHECK ADD CHECK  (([TrangThai]='HuyBo' OR [TrangThai]='HoanThanh' OR [TrangThai]='DangKiem'))
+GO
+ALTER TABLE [dbo].[PhieuNhapHang]  WITH CHECK ADD CHECK  (([TrangThai]='HuyBo' OR [TrangThai]='NhapKho'))
+GO
+ALTER TABLE [dbo].[SanPham]  WITH CHECK ADD CHECK  (([TrangThai]='NhapKho' OR [TrangThai]='HetHang' OR [TrangThai]='NgungBan' OR [TrangThai]='DangBan'))
+GO
+ALTER TABLE [dbo].[TaiKhoan]  WITH CHECK ADD CHECK  (([VaiTro]='KhachHang' OR [VaiTro]='NhanVien' OR [VaiTro]='Admin'))
+GO
+ALTER TABLE [dbo].[TheThanhVien]  WITH CHECK ADD CHECK  (([HangThe]='KimCuong' OR [HangThe]='Vang' OR [HangThe]='Bac' OR [HangThe]='Dong'))
+GO
+ALTER TABLE [dbo].[ThongBao]  WITH CHECK ADD CHECK  (([LoaiThongBao]='GiaoHang' OR [LoaiThongBao]='HeThong' OR [LoaiThongBao]='KhuyenMai' OR [LoaiThongBao]='DonHang'))
 GO

@@ -2,6 +2,31 @@
 backend/.env
 frontend/.env
 
+# Node.js dependencies
 node_modules/
 backend/node_modules/
 frontend/node_modules/
+
+# Frontend build outputs
+frontend/dist/
+frontend/build/
+frontend/out/
+
+# .NET / C# Build Artifacts
+[Bb]in/
+[Oo]bj/
+backend/FashionGang.API/bin/
+backend/FashionGang.API/obj/
+
+# Visual Studio / VS Code / Rider cache & configs
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# OS temporary files
+Thumbs.db
+.DS_Store

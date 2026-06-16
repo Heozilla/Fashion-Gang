@@ -1,0 +1,6 @@
+@FashionGang.API_HostAddress = http://localhost:5208
+
+GET {{FashionGang.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
