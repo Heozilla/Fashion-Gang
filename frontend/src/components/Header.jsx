@@ -1,11 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import './Header.css';
 
 export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+
+  const { user, logout } = useAuth();
 
   // Handle scroll detection
   useEffect(() => {
@@ -115,10 +119,102 @@ export default function Header() {
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
           </button>
 
-          {/* User Profile */}
-          <Link to="/login" className="action-btn" aria-label="Tài khoản">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-          </Link>
+          {/* User Profile / Menu */}
+          {user ? (
+            <div className="user-menu-wrapper" style={{ position: 'relative' }}>
+              <button 
+                className="action-btn user-profile-btn" 
+                onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+                aria-label="Tài khoản"
+              >
+                {user.anhDaiDien ? (
+                  <img 
+                    src={user.anhDaiDien} 
+                    alt={user.hoTen} 
+                    style={{ width: '22px', height: '22px', borderRadius: '50%', objectFit: 'cover' }}
+                  />
+                ) : (
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                )}
+              </button>
+              
+              {isUserMenuOpen && (
+                <div className="user-dropdown-menu" style={{
+                  position: 'absolute',
+                  right: 0,
+                  top: '100%',
+                  marginTop: '10px',
+                  backgroundColor: '#ffffff',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+                  borderRadius: '4px',
+                  padding: '10px 0',
+                  minWidth: '160px',
+                  zIndex: 1000,
+                  border: '1px solid #eaeaea',
+                  fontFamily: 'Montserrat, sans-serif'
+                }}>
+                  <div style={{
+                    padding: '8px 16px',
+                    borderBottom: '1px solid #f5f5f5',
+                    fontSize: '12px',
+                    fontWeight: '600',
+                    color: '#111111'
+                  }}>
+                    Chào, {user.hoTen}
+                  </div>
+                  
+                  {user.vaiTro === 'Admin' && (
+                    <Link 
+                      to="/admin" 
+                      onClick={() => setIsUserMenuOpen(false)}
+                      style={{
+                        display: 'block',
+                        padding: '10px 16px',
+                        fontSize: '13px',
+                        color: '#111111',
+                        textDecoration: 'none',
+                        transition: 'background-color 0.2s'
+                      }}
+                      onMouseEnter={(e) => e.target.style.backgroundColor = '#f9f9f9'}
+                      onMouseLeave={(e) => e.target.style.backgroundColor = 'transparent'}
+                    >
+                      Trang quản trị
+                    </Link>
+                  )}
+                  
+                  <button 
+                    onClick={() => {
+                      logout();
+                      setIsUserMenuOpen(false);
+                    }}
+                    style={{
+                      display: 'block',
+                      width: '100%',
+                      textAlign: 'left',
+                      padding: '10px 16px',
+                      fontSize: '13px',
+                      color: '#ff6310',
+                      border: 'none',
+                      backgroundColor: 'transparent',
+                      cursor: 'pointer',
+                      fontFamily: 'inherit',
+                      fontWeight: '600',
+                      transition: 'background-color 0.2s'
+                    }}
+                    onMouseEnter={(e) => e.target.style.backgroundColor = '#f9f9f9'}
+                    onMouseLeave={(e) => e.target.style.backgroundColor = 'transparent'}
+                  >
+                    Đăng xuất
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <Link to="/login" className="action-btn" aria-label="Tài khoản">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            </Link>
+          )}
 
           {/* Cart Quick Action */}
           <Link to="/cart" className="action-btn cart-btn" aria-label="Giỏ hàng">
